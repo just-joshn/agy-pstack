@@ -33,6 +33,9 @@ The skills read [`docs/harness/antigravity.md`](agy-pstack/docs/harness/antigrav
 | `scripts/generate.mjs` | Renders `agy-pstack/` from the pinned upstream commit. `--check` fails when the tree is out of date. |
 | `scripts/check-parity.mjs` | Compares `agy-pstack/` with the Cursor plugin and the Claude Code tree, then writes `PARITY.md`. |
 | `PARITY.md` | The latest parity report. |
+| `scripts/smoke.sh` | Installs the plugin and runs headless `agy -p` probes of skills, agents, subagent types, model pinning, and `ask_question`. |
+| `scripts/tui-smoke.sh` | Drives the interactive `agy` TUI in `tmux` to check the slash menu, the `/skills` panel, and `ask_question`. |
+| `evidence/` | The outputs and screens from the latest smoke runs, and the probes of the live `agy` tool schema. |
 
 ## Update
 
