@@ -45,7 +45,7 @@ pstack skills use Cursor names. In Antigravity, read this file once per conversa
 
 Antigravity loads every `.md` file in `~/.gemini/config/rules/` that declares a valid `trigger`, so `setup-pstack` writes its rule there. Follow its steps with these changes:
 
-- Detect. The detected models are the IDs that `agy models` prints, or that `swarm{action:"models"}` returns. Each ID ends in its effort, such as `claude-opus-5-5-high` or `gemini-4-neon-xhigh`, so the budget step works as written. No ID has a `-fast` suffix, so never write one.
+- Detect. The detected models are the IDs that `agy models` prints, or that `swarm{action:"models"}` returns. Model IDs with reasoning levels end in their effort, such as `claude-opus-5-5-high` or `gemini-4-neon-xhigh`, so the budget step works as written. No ID has a `-fast` suffix, so never write one.
 - Defaults. Map each default slug with the rows above. `claude-opus-5-5-xhigh-fast` is `claude-opus-5-5-high`, `claude-opus-5-5-high-fast` is `claude-opus-5-5-high`, `claude-fable-5-2-high` is `inherit-parent`, and `gemini-4-neon-xhigh` stays `gemini-4-neon-xhigh`.
 - Write. Write `~/.gemini/config/rules/pstack-models.md`. Replace the `.mdc` frontmatter with the block below, then write the comment lines, the `# budget` line, and one line per role from step 5. Overwrite the whole file. Antigravity silently drops a rule file without a valid `trigger`. Never put the role lines in `AGENTS.md` or `GEMINI.md`. Antigravity rereads rules before each turn, so the rule applies from the next message.
 
