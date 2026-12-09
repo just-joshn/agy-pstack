@@ -1,0 +1,37 @@
+    ▀▀▀▀▀▀▀▀      Gemini 4 Hydrogen (Low)
+   ▄▀▀    ▀▀▄     /var/folders/11/m_kwnqr97632l_cjt0mhytvh0000gn/T/tmp.gg4t2J3bMl
+  ▄▀▀      ▀▀▄
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+>
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+Skills
+79 skills
+Create new skills
+  Workspace: /var/folders/11/m_kwnqr97632l_cjt0mhytvh0000gn/T/tmp.gg4t2J3bMl/.agents/skills/{skill_name}/SKILL.md
+  Global:    ~/.gemini/antigravity-cli/skills/{skill_name}/SKILL.md
+  Shared:    ~/.gemini/skills/{skill_name}/SKILL.md
+Global skills · From ~/.gemini/antigravity-cli/skills
+› adaptive: Instructions to make or update an app's UI so that it adapts to different Android devices including phones, tablets, foldables, laptops, desktop...
+  agp-9-upgrade: Upgrades, or migrates, an Android project to use Android Gradle Plugin (AGP) version 9. Do not use this skill for migrating Kotlin Multipla...
+  android-cli: Provides instructions for installing and using the `android` CLI. The `android` command-line tool is a critical tool for Android development ...
+  edge-to-edge: Use this skill to migrate your Jetpack Compose app to add adaptive edge-to-edge support and troubleshoot common issues. Use this skill to fi...
+  jetpack-compose-performance: Diagnose and optimize Android Jetpack Compose UI code. Use this skill when analyzing performance bottlenecks of existing code...
+  navigation-3: Learn how to install and migrate to Jetpack Navigation 3, and how to implement features and patterns such as deep links, multiple backstacks...
+  r8-analyzer: Analyzes Android build files and R8 keep rules to identify redundancies, broad package-wide rules, and rules that subsume library consumer ke...
+  testing-setup: Analyze and create a testing strategy for Android apps - install testing libraries, set up test infrastructure, create harnesses for unit t...
+/Users/josh-desktop/.gemini/antigravity-cli/builtin/contrib/skills · Built-in
+  document_deliverables: Produces and verifies spreadsheets (.xlsx), documents (.docx), slide decks (.pptx), and PDFs (.pdf). Use when creating, ... · built-in
+/Users/josh-desktop/.gemini/antigravity-cli/builtin/skills · Built-in
+  agy-customizations: Comprehensive guide and reference for the Antigravity Customization System. Use to explain how customizations work, their l... · built-in
+  antigravity-guide: Provides a comprehensive guide, quick reference, and sitemap for Google Antigravity (AGY), including the Antigravity CLI (ag... · built-in
+  schedule automation: Interactive guide to design and create a scheduled background automation. Use this skill when the user wants to create an ... · built-in
+  migrate-agent-settings: Migrates the user's MCP servers, skills, slash commands, subagents, and instruction files from other coding agents (Cla... · built-in
+  migrate-workflows: Automatically migrate legacy workflows to modern skills across global and workspace configurations. Scans for existing workf... · built-in
+  run-workflow: How to write and run a dynamic workflow script with the `run_workflow` tool: a Python script that orchestrates many agents with `... · built-in
+  hub swarm: (Preview & Quota Heavy) Run a swarm: several agents working in parallel on one task, each in its own conversation, collaborating thr... · built-in
+/Users/josh-desktop/.gemini/config/plugins/agy-pstack/skills · From ~/.gemini/config/plugins/agy-pstack
+  agy-pstack:architect: Sketch types, signatures, and module structure before code, then stay in the loop while implementation fills in. Use for /architect,...
+  agy-pstack:arena: Spawn N parallel candidates at the same task, pick a base, graft the strongest parts of the losers into it. Use for /arena, 'arena this'...
+  [1-22 of 83 items]
+Keyboard: ↑/↓ Navigate  enter View  esc Cancel
+                                                                                                                                  auto · Gemini 4 Hydrogen · low
