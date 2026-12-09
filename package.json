@@ -1,0 +1,10 @@
+{
+  "name": "agy-pstack",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "check": "node scripts/generate.mjs --check",
+    "parity": "node scripts/check-parity.mjs"
+  }
+}

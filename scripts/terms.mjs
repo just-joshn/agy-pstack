@@ -1,0 +1,26 @@
+export const terms = [
+  ["`Task`", /`Task`|\bTask (tool|subagent|call)/],
+  ["`AskQuestion`", /AskQuestion/],
+  ["todolist", /\btodo ?list\b/i],
+  ["generalPurpose", /generalPurpose/],
+  ["poteto-agent", /poteto-agent/],
+  ["comment-sicko", /comment-sicko/],
+  ["`readonly: true`", /readonly: (true|false)|readonly\/Ask/],
+  ['`environment: "cloud"`', /environment: "(cloud|local)"/],
+  ["cloud_base_branch", /cloud_base_branch/],
+  ["`run_in_background: true`", /run_in_background/],
+  ["`resume`", /`resume`/],
+  ["`file_attachments`", /file_attachments/],
+  ["claude-", /\bclaude-[a-z]+-\d/],
+  ["grok-", /\bgrok-\d/],
+  ["gpt-", /\bgpt-\d/],
+  ["inherit-parent", /inherit-parent/],
+  ["pstack-models.mdc", /pstack-models\.mdc/],
+  [".cursor/skills/", /\.cursor\/skills/],
+  ["~/.cursor/plugins/", /\.cursor\/plugins|\.cursor-plugin/],
+  [".cursor/rules/", /\.cursor\/rules|always-applied rule/],
+  ["agent-transcripts", /agent-transcripts|\.cursor\/projects/],
+  ["Cursor-only features", /Bugbot|Cursor [Aa]utomation|cursor\.(sh|com)\/automations|[Cc]loud [Aa]gent|built-in PR tool/],
+];
+
+export const routeKey = "Run another pstack skill";
