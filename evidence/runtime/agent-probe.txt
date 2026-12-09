@@ -1,2 +1,2 @@
-I have launched the subagent and am waiting for its result.
-CHILD=2ae3cefa-efc3-49db-9cee-1ef2c47fe100
+Waiting for the subagent to complete.
+CHILD=0987636f-93ed-435b-a63a-47a2b8bc18b6

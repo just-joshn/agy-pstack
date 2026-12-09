@@ -1,0 +1,3 @@
+Waiting for the `readonly-probe` subagent (`a8b30d8f-75ff-4115-9c8b-694328ea2e03`) to complete and send its result.
+WROTE=yes
+Tools: ask_question, define_subagent, edit_file, invoke_subagent, manage_subagents, manage_task, read_file, run_command, run_workflow, schedule, search_web, send_message, swarm, update_steps, write_file

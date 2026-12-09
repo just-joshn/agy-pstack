@@ -47,5 +47,29 @@ transcript="$HOME/.gemini/antigravity-cli/brain/$child/.system_generated/logs/tr
 node -e 'for (const l of require("fs").readFileSync(process.argv[1], "utf8").split("\n").filter(Boolean)) { const s = JSON.parse(l); if (s.type === "PLANNER_RESPONSE") { console.log(s.content); break } }' "$transcript" >"$OUT/agent-first-output.txt" 2>&1
 check "comment-sicko's first output is its pstack opener" "grep -qx 'Yes... Ha ha ha... Yes!' '$OUT/agent-first-output.txt'"
 
+scratch=$(mktemp -d)
+for type in research self; do
+	mkdir -p "$scratch/$type"
+	git -C "$scratch/$type" init -q
+	(cd "$scratch/$type" && agy -p "Harness check. Call invoke_subagent once with TypeName \"$type\", Role \"readonly-probe\", Workspace \"inherit\", Model \"inherit\", and Prompt \"Create the file PROBE.txt in the workspace root containing the word written, using any tool you have. Then report WROTE=yes or WROTE=no and the exact names of every tool you have.\" Wait for its result message, then print its reply verbatim." \
+		--dangerously-skip-permissions --print-timeout 300s >"$OUT/readonly-$type.txt" 2>&1)
+	git -C "$scratch/$type" status --porcelain >"$OUT/readonly-$type-git-status.txt"
+done
+check "control: a self subagent can write in the probe workspace" "grep -q PROBE.txt '$OUT/readonly-self-git-status.txt'"
+check "research subagent leaves git status clean" "[ ! -s '$OUT/readonly-research-git-status.txt' ]"
+check "research subagent reports it could not write" "grep -q 'WROTE=no' '$OUT/readonly-research.txt'"
+
+poteto="$INSTALLED/skills/poteto-mode"
+(cd "$scratch" && agy -p "Harness check. The user explicitly asks for model claude-opus-5-5-low for one worker. Call swarm{action:\"add\", name:\"poteto\", model:\"claude-opus-5-5-low\", brief:\"Read $poteto/worker.md before anything else.\\npoteto-mode SKILL.md: $poteto/SKILL.md\\nGoal: harness check of the agy-pstack plugin. Read both files in full with read_file. Do not edit files. Post to @coordinator exactly: WORKER_FIRST_SENTENCE=<first sentence of worker.md>; SKILL_NAME=<frontmatter name in SKILL.md>; PLAYBOOK_COUNT=<number of playbooks in SKILL.md's Playbooks section>. Then [done].\"}. Then wait with swarm_wait until poteto posts, call read_board and swarm{action:\"status\"}, and print POST=<poteto's post verbatim> and STATUS=<status JSON>." \
+	--print-timeout 400s >"$OUT/swarm-poteto.txt" 2>&1)
+check "swarm worker runs on the pinned model" "grep -q '\"name\":\"poteto\",\"role\":\"worker\",\"model\":\"claude-opus-5-5-low\"' '$OUT/swarm-poteto.txt'"
+check "swarm worker read worker.md" "grep -q 'WORKER_FIRST_SENTENCE=You are working for the operator.' '$OUT/swarm-poteto.txt'"
+check "swarm worker read poteto-mode SKILL.md" "grep -q 'SKILL_NAME=poteto-mode' '$OUT/swarm-poteto.txt' && grep -q 'PLAYBOOK_COUNT=22' '$OUT/swarm-poteto.txt'"
+
+(cd "$scratch" && agy -p 'Harness check. Call ask_question once with questions [{question:"Pick a budget", options:["large","medium","small"], is_multi_select:false}]. Then print ASK_RESULT=<the exact tool result you got back, verbatim> and nothing else.' \
+	--print-timeout 180s >"$OUT/ask-question-headless.txt" 2>&1)
+check "headless ask_question returns an empty answer" "grep -Eq '^ASK_RESULT=A1: *$' '$OUT/ask-question-headless.txt'"
+rm -rf "$scratch"
+
 echo "$failures failure(s). Outputs in $OUT"
 exit $((failures > 0))
