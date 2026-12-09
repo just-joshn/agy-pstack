@@ -7,7 +7,7 @@ pstack skills use Cursor names. In Antigravity, read this file once per conversa
 | Cursor | Antigravity |
 | --- | --- |
 | `Task` | `invoke_subagent`. Pass `TypeName`, `Role`, `Prompt`, and the fields below. It returns the subagent's conversation ID. The subagent sends its result to you as a message when it goes idle. |
-| `AskQuestion` | `ask_question`. Each entry in `questions` takes `question`, `options`, and `is_multi_select`. In headless `agy -p` nobody can answer it, so ask in plain text. |
+| `AskQuestion` | `ask_question`. Each entry in `questions` takes `question`, `options`, and `is_multi_select`. In headless `agy -p` it returns an empty answer, so ask in plain text. |
 | Open a todolist, or copy steps into the todolist tool | `update_steps`. Send the whole list on every call. Each step has a `title` and a `status` of `pending`, `in_progress`, `done`, `skipped`, or `failed`. |
 | Run another pstack skill (`/name` or "the **name** skill") | `read_file` `<pstack>/skills/<name>/SKILL.md` and follow it. When you tell the user to type it, write `/agy-pstack:<name>`. Antigravity prefixes plugin skills with the plugin name, and a bare `/<name>` does not run them. |
 | `Read`, `Write`, `Edit`, `Bash` | `read_file`, `write_file`, `edit_file`, `run_command`. |
@@ -20,7 +20,7 @@ pstack skills use Cursor names. In Antigravity, read this file once per conversa
 | `subagent_type: generalPurpose` | `TypeName: "self"`. It copies your instructions and tools, MCP servers included. |
 | `poteto-agent`, `comment-sicko` | `TypeName: "poteto-agent"` and `TypeName: "comment-sicko"`. The plugin registers both agents without a prefix. |
 | The `model:` line in `poteto-agent`'s file | This plugin drops it, as Antigravity's Claude Code import does, so the agent file names no model. Pick the model for every spawn with the Models table. |
-| `readonly: true` | `TypeName: "research"`, the built-in agent for read-only codebase research. The brief also says "do not edit files", and you check `git status` afterward. |
+| `readonly: true` | `TypeName: "research"`, the built-in agent for read-only codebase research. It has no `write_file` or `edit_file`, but it keeps `run_command`, so the brief also says "do not edit files", and you check `git status` afterward. |
 | `readonly: false` | `TypeName: "self"`. |
 | `environment: "cloud"` | `Workspace: "branch"`, which gives the subagent its own Git worktree. Name the branch or commit the worker checks out. |
 | `environment: "local"` | Omit. `Workspace` defaults to `inherit`. |
