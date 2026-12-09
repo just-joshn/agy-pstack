@@ -9,11 +9,15 @@ mkdir -p "$OUT"
 failures=0
 trap 'tmux kill-session -t "$SESSION" 2>/dev/null; rm -rf "$WORKSPACE"' EXIT
 
+sanitize() {
+	sed -E "s|$HOME|~|g; s/[[:alnum:]._%+-]+@[[:alnum:].-]+/<redacted-email>/g"
+}
+
 screen() { tmux capture-pane -pt "$SESSION" | sed '/^[[:space:]]*$/d'; }
 
 waitfor() {
 	for _ in $(seq 1 240); do
-		screen | grep -Eq "$1" && return 0
+		grep -Eq "$1" <<<"$(screen)" && return 0
 		sleep 0.5
 	done
 	return 1
@@ -21,7 +25,7 @@ waitfor() {
 
 waitgone() {
 	for _ in $(seq 1 240); do
-		screen | grep -Eq "$1" || return 0
+		grep -Eq "$1" <<<"$(screen)" || return 0
 		sleep 0.5
 	done
 	return 1
@@ -32,13 +36,13 @@ check() {
 		echo "FAIL $1"
 		failures=$((failures + 1))
 	fi
-	screen >"$OUT/$3.txt"
+	screen | sanitize >"$OUT/$3.txt"
 }
 
 git -C "$WORKSPACE" init -q
 tmux new-session -d -s "$SESSION" -x 160 -y 45 -c "$WORKSPACE" -- agy
 waitfor 'Do you trust|auto ·|default ·' || true
-if screen | grep -q 'Do you trust'; then tmux send-keys -t "$SESSION" Enter; fi
+if grep -q 'Do you trust' <<<"$(screen)"; then tmux send-keys -t "$SESSION" Enter; fi
 waitfor '^> *$'
 
 tmux send-keys -t "$SESSION" -l '/agy-pstack:poteto'
