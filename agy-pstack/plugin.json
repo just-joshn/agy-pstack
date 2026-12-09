@@ -1,0 +1,28 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "agy-pstack",
+  "displayName": "pstack",
+  "version": "0.15.51",
+  "description": "if you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence.",
+  "author": {
+    "name": "Lauren Tan"
+  },
+  "homepage": "https://github.com/cursor/plugins/tree/main/pstack",
+  "repository": "https://github.com/cursor/plugins",
+  "license": "MIT",
+  "keywords": [
+    "pstack",
+    "poteto-mode",
+    "workflow",
+    "principles",
+    "agent-style",
+    "subagents",
+    "unslop"
+  ],
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "/agy-pstack:setup-pstack pick a reasoning budget and my models",
+    "/agy-pstack:poteto-mode fix this bug: repro first, then fix and verify",
+    "/agy-pstack:how does this subsystem work?"
+  ]
+}
