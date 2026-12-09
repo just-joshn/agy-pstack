@@ -237,6 +237,9 @@ function checkParity(upstream) {
     for (const [key, value] of Object.entries(expected)) {
       if (!Object.hasOwn(manifest, key) || !equal(manifest[key], value)) manifestIssues.push(`${key}: differs from expected value`);
     }
+    for (const key of Object.keys(manifest)) {
+      if (!Object.hasOwn(expected, key)) manifestIssues.push(`${key}: unexpected field`);
+    }
   } catch (error) {
     manifestIssues.push(error.message);
   }

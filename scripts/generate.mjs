@@ -42,9 +42,9 @@ function generate(upstream, check) {
   }
   for (const path of ["README.md", "LICENSE", "assets/logo.png"]) copy(join(pstack, path), path, pstack);
   copy(join(kit, "LICENSE"), "licenses/cursor-team-kit-LICENSE");
-  copy(join(root, "src/antigravity.md"), adapter, pstack);
+  copy(join(root, "src/antigravity.md"), adapter);
 
-  for (const path of ["agents/poteto-agent.md", "agents/comment-sicko.md"]) {
+  for (const path of walk(join(pstack, "agents")).map((file) => `agents/${file}`)) {
     copy(join(pstack, path), path);
     const entry = files.get(path);
     const text = entry.bytes.toString("utf8");
