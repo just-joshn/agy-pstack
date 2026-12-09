@@ -4,7 +4,7 @@
     "enabled": true,
     "version": "0.15.51",
     "source": "antigravity",
-    "path": "/Users/josh-desktop/.gemini/config/plugins/agy-pstack",
+    "path": "~/.gemini/config/plugins/agy-pstack",
     "skills": [
       "architect",
       "arena",

@@ -1,5 +1,5 @@
 {
-  "dir": "/Users/josh-desktop/src/personal/agy-pstack/agy-pstack",
+  "dir": "agy-pstack",
   "manifest": "plugin.json",
   "name": "agy-pstack",
   "agentPluginsSpec": false,
