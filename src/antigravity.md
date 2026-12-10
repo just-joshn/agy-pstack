@@ -20,7 +20,7 @@ pstack skills use Cursor names. In Antigravity, read this file once per conversa
 | `subagent_type: generalPurpose` | `TypeName: "self"`. It copies your instructions and tools, MCP servers included. |
 | `poteto-agent`, `comment-sicko` | `TypeName: "poteto-agent"` and `TypeName: "comment-sicko"`. The plugin registers both agents without a prefix. |
 | The `model:` line in `poteto-agent`'s file | This plugin drops it, as Antigravity's Claude Code import does, so the agent file names no model. Pick the model for every spawn with the Models table. |
-| `readonly: true` | `TypeName: "research"`, the built-in agent for read-only codebase research. It has no `write_file` or `edit_file`, but it keeps `run_command`, so the brief also says "do not edit files", and you check `git status` afterward. |
+| `readonly: true` | `TypeName: "research"`, the built-in agent for read-only codebase research. It has no `write_file` or `edit_file`, and its shell runs in a read-only sandbox. Still include "do not edit files" in the brief and check `git status` afterward. |
 | `readonly: false` | `TypeName: "self"`. |
 | `environment: "cloud"` | `Workspace: "branch"`, which gives the subagent its own Git worktree. Name the branch or commit the worker checks out. |
 | `environment: "local"` | Omit. `Workspace` defaults to `inherit`. |
@@ -38,14 +38,14 @@ pstack skills use Cursor names. In Antigravity, read this file once per conversa
 | `claude-<family>-<version>-<effort>[-fast]`, such as `claude-opus-5-5-xhigh` | The `agy models` ID for that family and version, at the highest listed effort at or below the slug's effort, such as `claude-opus-5-5-high`. Drop `-fast`. Antigravity lists no Fable model, so treat a `claude-fable-*` slug as `inherit-parent` and say so. |
 | A `gemini-*` or other non-Claude slug | The `agy models` ID when it is listed, such as `gemini-4-neon-xhigh`. Otherwise, as for a `grok-` or `gpt-` slug, treat it as `inherit-parent` and say so. |
 | `auto` or `inherit-parent` | `invoke_subagent` with `Model: "inherit"`. |
-| A role value `<model> <effort>`, such as `opus high` | In Antigravity a role value is one `agy models` ID whose last token is the effort, such as `claude-opus-5-5-high`. Spawn with `swarm{action:"add"}` and that ID as `model`. The role line is the user's explicit model choice. The brief tells the worker to post its result to `@coordinator`, and you read it with `swarm_wait` and `read_board`. A worker has no `TypeName`, so a `poteto-agent` brief opens with the same `worker.md` line and the absolute `poteto-mode/SKILL.md` path. |
+| A role value `<model> <effort>`, such as `opus high` | In Antigravity a role value is one `agy models` ID whose last token is the effort, such as `claude-opus-5-5-high`. When the session already has an active `/swarm`, spawn via `swarm{action:"add", name, brief, model}` (with `workspace: "branch"` when isolation is required) and have the worker report back to `@coordinator`; you receive its post reactively. A worker has no `TypeName`, so a `poteto-agent` brief opens with the `worker.md` line and the absolute `poteto-mode/SKILL.md` path. Outside an active `/swarm` (or if `swarm` is unavailable), Antigravity's `swarm` tool cannot be started unprompted, so fall back to `invoke_subagent` with `Model: "inherit"` and say so. |
 | The `pstack-models.mdc` rule, `~/.cursor/rules/pstack-models.mdc` | `~/.gemini/config/rules/pstack-models.md`. Antigravity loads it into every turn, so its role lines are already in context. If they are not, read the file. If the file or the role's line is missing, use the skill's default slug. |
 
 ## setup-pstack
 
 Antigravity loads every `.md` file in `~/.gemini/config/rules/` that declares a valid `trigger`, so `setup-pstack` writes its rule there. Follow its steps with these changes:
 
-- Detect. The detected models are the IDs that `agy models` prints, or that `swarm{action:"models"}` returns. Model IDs with reasoning levels end in their effort, such as `claude-opus-5-5-high` or `gemini-4-neon-xhigh`, so the budget step works as written. No ID has a `-fast` suffix, so never write one.
+- Detect. The detected models are the IDs that `agy models` prints, or that `swarm{action:"models"}` returns. Standard model IDs (excluding `gemini-pro-orchestrator*`) end in their reasoning effort, such as `claude-opus-5-5-high` or `gemini-4-neon-xhigh`, so the budget step works as written. No ID has a `-fast` suffix, so never write one.
 - Defaults. Map each default slug with the rows above. `claude-opus-5-5-xhigh-fast` is `claude-opus-5-5-high`, `claude-opus-5-5-high-fast` is `claude-opus-5-5-high`, `claude-fable-5-2-high` is `inherit-parent`, and `gemini-4-neon-xhigh` stays `gemini-4-neon-xhigh`.
 - Write. Write `~/.gemini/config/rules/pstack-models.md`. Replace the `.mdc` frontmatter with the block below, then write the comment lines, the `# budget` line, and one line per role from step 5. Overwrite the whole file. Antigravity silently drops a rule file without a valid `trigger`. Never put the role lines in `AGENTS.md` or `GEMINI.md`. Antigravity rereads rules before each turn, so the rule applies from the next message.
 
@@ -61,7 +61,7 @@ description: pstack per-role model choices (overrides skill defaults)
 | Cursor | Antigravity |
 | --- | --- |
 | `.cursor/skills/`, `~/.cursor/skills/` | `.agents/skills/`, `~/.gemini/config/skills/` |
-| `~/.cursor/plugins/`, `.cursor-plugin/plugin.json` | `~/.gemini/config/plugins/`, `plugin.json` or `.antigravity-plugin/plugin.json`. This plugin installs to `~/.gemini/config/plugins/agy-pstack/`. |
+| `~/.cursor/plugins/`, `.cursor-plugin/plugin.json` | `~/.gemini/config/plugins/` (workspace `.agents/plugins/`), `plugin.json` or `.antigravity-plugin/plugin.json`. This plugin installs to `~/.gemini/config/plugins/agy-pstack/`. |
 | `.cursor/rules/*.mdc`, always-applied rules | `AGENTS.md` or `GEMINI.md` with no frontmatter, or `.agents/rules/<name>.md` with `trigger: always_on`. Antigravity never reads `.mdc` files. The model rule is the exception. See Models. |
 | `https://github.com/cursor/plugins/blob/main/pstack/<path>` | `<pstack>/<path>` when that file exists. The plugin ships the skills, `docs/guide/`, and `README.md`. Read the local copy and never fetch it. Give the user the URL when they need a link. |
 | Transcripts in `~/.cursor/projects/<slug>/agent-transcripts/` | `~/.gemini/antigravity-cli/brain/<conversation-id>/.system_generated/logs/transcript.jsonl`, one JSON object per step with `step_index`, `type`, `status`, `created_at`, and `content`. `$ANTIGRAVITY_CONVERSATION_ID` in `run_command` names the current conversation. A subagent's ID is the one `invoke_subagent` or `swarm` returned, and the built-in `conversations` skill lists a conversation's children by `parentConversationId`. Every workspace shares the `brain/` folder, so read only conversations whose transcript shows work in this workspace. |
@@ -72,7 +72,7 @@ Antigravity has no Cursor Automations, Bugbot, Cursor cloud agents, or built-in 
 
 | Cursor | Antigravity |
 | --- | --- |
-| Cursor Automations: routines, `update_state` routine calls, `api2.cursor.sh/automations` webhooks, routine wakes, and `SendToUser` secret requests | Skip with the line. Antigravity's `/schedule` and `/automation` do not implement the Cursor routine or webhook contract. |
+| Cursor Automations: routines, `update_state` routine calls, `api2.cursor.sh/automations` webhooks, routine wakes, and `SendToUser` secret requests | Skip with the line. Antigravity sidecars and `/schedule` do not implement the Cursor routine or webhook contract. |
 | Bugbot | Bugbot comments on a GitHub PR are ordinary review threads, so triage them with the forge command that the step gives. Skip a step that starts, waits for, or configures Bugbot when the PR has no Bugbot check or comment. |
 | Cursor cloud agents | `environment: "cloud"` maps to `Workspace: "branch"`, as in Subagent fields. Skip a step that needs the cloud agent itself, such as its dashboard status or its own machine. |
 | A built-in PR tool | Use the forge command that the step gives, such as `gh pr create`. That is not a skip, so write no line. |
