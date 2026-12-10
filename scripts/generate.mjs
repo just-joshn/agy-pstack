@@ -6,6 +6,29 @@ import { routeKey, terms } from "./terms.mjs";
 const adapter = "docs/harness/antigravity.md";
 const line = `In Antigravity, read [the Antigravity adapter](../../${adapter}) once per conversation before you follow this skill. It maps the Cursor names in pstack skills to Antigravity.`;
 const linkPattern = /\]\(([^)\s]+)\)/g;
+const agentTools = {
+  "poteto-agent": [
+    "read_file",
+    "write_file",
+    "edit_file",
+    "run_command",
+    "manage_task",
+    "search_web",
+    "update_steps",
+    "invoke_subagent",
+    "define_subagent",
+    "manage_subagents",
+    "send_message",
+  ],
+  "comment-sicko": [
+    "read_file",
+    "edit_file",
+    "run_command",
+    "manage_task",
+    "search_web",
+    "send_message",
+  ],
+};
 const prompts = [
   "/agy-pstack:setup-pstack pick a reasoning budget and my models",
   "/agy-pstack:poteto-mode fix this bug: repro first, then fix and verify",
@@ -49,11 +72,30 @@ function generate(upstream, check) {
     const entry = files.get(path);
     const text = entry.bytes.toString("utf8");
     const header = text.match(/^---\n([\s\S]*?)\n---(?=\n|$)/);
-    const name = header?.[1].match(/^name:.*$/m)?.[0];
-    const description = header?.[1].match(/^description:.*$/m)?.[0];
-    if (!name || !description) throw new Error(`Invalid agent frontmatter: ${path}`);
-    const body = entry.bytes.subarray(Buffer.byteLength(header[0]));
-    entry.bytes = Buffer.concat([Buffer.from(`---\n${name}\n${description}\nsubagent: true\nmainAgent: false\n---`), body]);
+    const nameLine = header?.[1].match(/^name:.*$/m)?.[0];
+    const descriptionLine = header?.[1].match(/^description:.*$/m)?.[0];
+    if (!nameLine || !descriptionLine) throw new Error(`Invalid agent frontmatter: ${path}`);
+    const agentName = nameLine.slice("name:".length).trim().replace(/^(["'])(.*)\1$/, "$2");
+    const tools = agentTools[agentName];
+    if (!tools) throw new Error(`No Antigravity tool allowlist configured for agent: ${agentName}`);
+    const description = agentName === "poteto-agent"
+      ? descriptionLine.replaceAll("Substituting `generalPurpose`", "Substituting `self`")
+      : descriptionLine;
+    let body = text.slice(header[0].length);
+    if (agentName === "poteto-agent") {
+      body = body
+        .replaceAll("search `~/.cursor/plugins/`", "search `.agents/plugins/` and `~/.gemini/config/plugins/`")
+        .replaceAll(".cursor-plugin/plugin.json", "plugin.json");
+    }
+    const frontmatter = [
+      nameLine,
+      description,
+      "subagent: true",
+      "mainAgent: false",
+      "tools:",
+      ...tools.map((tool) => `  - ${tool}`),
+    ].join("\n");
+    entry.bytes = Buffer.from(`---\n${frontmatter}\n---${body}`);
   }
 
   const adapterRows = files.get(adapter).bytes.toString("utf8").split("\n")

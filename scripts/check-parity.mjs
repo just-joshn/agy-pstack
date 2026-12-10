@@ -141,22 +141,60 @@ function checkParity(upstream) {
       ...wrappedPstack.filter((path) => !wrappedClaude.includes(path)).map((path) => `Unexpected adapter line: ${path}`)]);
 
   const agents = walk(join(cursorDir, "agents")).map((path) => `agents/${path}`);
+  const expectedTools = {
+    "poteto-agent": [
+      "read_file",
+      "write_file",
+      "edit_file",
+      "run_command",
+      "manage_task",
+      "search_web",
+      "update_steps",
+      "invoke_subagent",
+      "define_subagent",
+      "manage_subagents",
+      "send_message",
+    ],
+    "comment-sicko": [
+      "read_file",
+      "edit_file",
+      "run_command",
+      "manage_task",
+      "search_web",
+      "send_message",
+    ],
+  };
   const agentIssues = [];
   for (const path of agents) {
     if (!shipped.has(path)) {
       agentIssues.push(`Missing ${path}`);
       continue;
     }
-    const source = readFileSync(join(cursorDir, path));
-    const actual = readFileSync(join(output, path));
-    const header = (bytes) => /^---\n([\s\S]*?)\n---(?=\n|$)/.exec(bytes.toString("utf8"));
+    const source = readFileSync(join(cursorDir, path), "utf8");
+    const actual = readFileSync(join(output, path), "utf8");
+    const header = (text) => /^---\n([\s\S]*?)\n---(?=\n|$)/.exec(text);
     const old = header(source);
     const next = header(actual);
-    const names = old?.[1].match(/^(?:name|description):.*$/gm);
-    if (!next || names?.length !== 2 || !equal(next[1].split("\n"), [...names, "subagent: true", "mainAgent: false"])) {
+    const nameLine = old?.[1].match(/^name:.*$/m)?.[0];
+    const descLine = old?.[1].match(/^description:.*$/m)?.[0];
+    const agentName = nameLine?.slice("name:".length).trim().replace(/^(["'])(.*)\1$/, "$2");
+    const tools = expectedTools[agentName];
+    const expectedDesc = agentName === "poteto-agent"
+      ? descLine?.replaceAll("Substituting `generalPurpose`", "Substituting `self`")
+      : descLine;
+    const expectedHeader = tools && nameLine && expectedDesc
+      ? [nameLine, expectedDesc, "subagent: true", "mainAgent: false", "tools:", ...tools.map((t) => `  - ${t}`)]
+      : null;
+    if (!next || !expectedHeader || !equal(next[1].split("\n"), expectedHeader)) {
       agentIssues.push(`${path}: incorrect frontmatter`);
     }
-    if (!old || !next || !source.subarray(Buffer.byteLength(old[0])).equals(actual.subarray(Buffer.byteLength(next[0])))) {
+    let expectedBody = old ? source.slice(old[0].length) : null;
+    if (expectedBody !== null && agentName === "poteto-agent") {
+      expectedBody = expectedBody
+        .replaceAll("search `~/.cursor/plugins/`", "search `.agents/plugins/` and `~/.gemini/config/plugins/`")
+        .replaceAll(".cursor-plugin/plugin.json", "plugin.json");
+    }
+    if (!old || !next || expectedBody !== actual.slice(next[0].length)) {
       agentIssues.push(`${path}: prompt body differs`);
     }
   }
