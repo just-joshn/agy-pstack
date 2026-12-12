@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PSTACK = join(ROOT, "pstack");
 const SKILLS = join(PSTACK, "skills");
-const TEAM_KIT = join(ROOT, "cursor-team-kit");
-// pstack's workflows call the first three, which Cursor installs from cursor-team-kit. control-ui names verify-this.
+// Skills copied once from cursor-team-kit, which is no longer maintained. They live only in the generated tree, which
+// keeps them as they are. pstack's workflows call the first three, and control-ui names verify-this.
 const TEAM_KIT_SKILLS = ["control-cli", "control-ui", "deslop", "verify-this"];
 const OUT = join(ROOT, "harness", "pstack");
 const TREE = "antigravity";
@@ -62,7 +62,7 @@ function hostText(path, text) {
 }
 const README = `# pstack harness tree
 
-This folder is generated from \`pstack/\` and \`cursor-team-kit/\`, copies of those folders of [cursor/plugins@${COMMIT.slice(0, 7)}](${GITHUB}/tree/${COMMIT}), plus this repository's \`pstack/${ADAPTER}\`. Do not edit it by hand.
+This folder is generated from \`pstack/\`, a copy of that folder of [cursor/plugins@${COMMIT.slice(0, 7)}](${GITHUB}/tree/${COMMIT}), plus this repository's \`pstack/${ADAPTER}\`. Do not edit it by hand, except for the ${TEAM_KIT_SKILLS.map((skill) => `\`${TREE}/skills/${skill}\``).join(", ")} skills, which were copied once from cursor-team-kit and are maintained here.
 
 Antigravity installs \`${TREE}/\`. The tree leaves out the rest of \`pstack/\`, such as \`pstack/automations\` and \`pstack/assets\`. A relative link to a pstack file that the tree leaves out points at that file in cursor/plugins at that commit instead.
 
@@ -109,17 +109,10 @@ function file(path) {
   return { bytes: readFileSync(path), executable: (statSync(path).mode & 0o111) !== 0 };
 }
 
-// Every skill the plugin ships, by name, with the folder it comes from.
-const SKILL_DIRS = new Map([
-  ...readdirSync(SKILLS)
-    .filter((name) => existsSync(join(SKILLS, name, "SKILL.md")))
-    .map((name) => [name, join(SKILLS, name)]),
-  ...TEAM_KIT_SKILLS.map((name) => [name, join(TEAM_KIT, "skills", name)]),
-]);
-const skills = [...SKILL_DIRS.keys()];
+const skills = readdirSync(SKILLS).filter((name) => existsSync(join(SKILLS, name, "SKILL.md")));
 
 function classify(skill) {
-  const dir = SKILL_DIRS.get(skill);
+  const dir = join(SKILLS, skill);
   const others = skills.filter((name) => name !== skill).join("|");
   const route = new RegExp(`the \\*\\*(?<bold>${others})\\*\\* skill|\`/(?<command>${others})\``, "g");
   const linksToSkill = (line, name) => line.includes(`(../${name}/`);
@@ -143,7 +136,7 @@ for (const [skill, { usesCursorNames, wrap }] of classes) {
   if (usesCursorNames.size > 0 && !wrap) problems.push(`skills/${skill}/SKILL.md uses Cursor names but has no H1`);
   for (const key of usesCursorNames) users.set(key, [...(users.get(key) ?? []), skill]);
   // Cursor runs a skill by its folder name and Antigravity lists it by its frontmatter `name`, so the two must match. The Agent Skills spec limits both to SKILL_NAME.
-  const frontmatter = readFileSync(join(SKILL_DIRS.get(skill), "SKILL.md"), "utf8").match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
+  const frontmatter = readFileSync(join(SKILLS, skill, "SKILL.md"), "utf8").match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
   const name = frontmatter.match(/^name:(.*)$/m)?.[1].trim().replace(/^(["'])(.*)\1$/, "$2");
   if (name !== skill) problems.push(`skills/${skill}/SKILL.md has name ${JSON.stringify(name ?? "")}, not its folder name ${skill}`);
   if (!SKILL_NAME.test(skill) || skill.length > 64) problems.push(`skills/${skill} is not lowercase words joined by hyphens, at most 64 characters`);
@@ -178,7 +171,7 @@ function render() {
   ];
   const files = new Map(copies.map((path) => [relative(PSTACK, path), file(path)]));
   for (const skill of TEAM_KIT_SKILLS)
-    for (const path of walk(join(TEAM_KIT, "skills", skill))) files.set(relative(TEAM_KIT, path), file(path));
+    for (const path of walk(join(OUT, TREE, "skills", skill))) files.set(relative(join(OUT, TREE), path), file(path));
   for (const { path } of HOST_TEXT)
     files.get(path).bytes = Buffer.from(hostText(path, files.get(path).bytes.toString("utf8")));
   const line =

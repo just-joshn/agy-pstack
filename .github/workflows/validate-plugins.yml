@@ -5,7 +5,6 @@ on:
     paths:
       - "**/plugin.json"
       - "pstack/**"
-      - "cursor-team-kit/**"
       - "harness/**"
       - "scripts/**"
       - ".github/workflows/validate-plugins.yml"
@@ -23,7 +22,7 @@ jobs:
       - name: Install dependencies
         run: npm install --no-save fast-check@4.5.3
 
-      - name: Check pstack/ and cursor-team-kit/ against scripts/upstream.json
+      - name: Check pstack/ against scripts/upstream.json
         run: node scripts/sync-upstream.mjs --check
 
       - name: Check generated pstack harness trees

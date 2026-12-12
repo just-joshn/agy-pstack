@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
-// Copies pstack/ and cursor-team-kit/ from one cursor/plugins commit into this repository, then regenerates the Antigravity tree.
-//   node scripts/sync-upstream.mjs <full commit SHA | branch>   replace both folders with that commit's
-//   node scripts/sync-upstream.mjs --check                        fail if either folder differs from scripts/upstream.json
+// Copies pstack/ from one cursor/plugins commit into this repository, then regenerates the Antigravity tree.
+//   node scripts/sync-upstream.mjs <full commit SHA | branch>   replace pstack/ with that commit's
+//   node scripts/sync-upstream.mjs --check                        fail if pstack/ differs from scripts/upstream.json
 
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE = join(ROOT, "scripts", "upstream.json");
 const REPOSITORY = "https://github.com/cursor/plugins";
-const FOLDERS = ["pstack", "cursor-team-kit"];
+const FOLDERS = ["pstack"];
 // This repository's file inside pstack/, where upstream keeps its Claude Code adapter. Syncing keeps it and --check skips it.
 const ADAPTER = "pstack/docs/harness/antigravity.md";
 
@@ -58,10 +58,10 @@ if (ref === "--check") {
   for (const folder of drifted)
     console.log(`FAIL ${folder}/ differs from ${folder}/ in cursor/plugins@${source.commit}`);
   if (drifted.length > 0) {
-    console.log("Do not edit pstack/ or cursor-team-kit/ by hand. Run `node scripts/sync-upstream.mjs <commit>` to change it.");
+    console.log("Do not edit pstack/ by hand. Run `node scripts/sync-upstream.mjs <commit>` to change it.");
     process.exit(1);
   }
-  console.log(`pstack/ and cursor-team-kit/ match cursor/plugins@${source.commit}.`);
+  console.log(`pstack/ matches cursor/plugins@${source.commit}.`);
   process.exit(0);
 }
 
@@ -72,7 +72,7 @@ if (!ref || ref.startsWith("-") || /^[0-9a-f]{7,39}$/.test(ref)) {
 
 const adapter = readFileSync(join(ROOT, ADAPTER));
 const source = scratch("upstream-clone-", (clone) => {
-  // A blobless shallow fetch with a sparse checkout downloads only the files under the two folders.
+  // A blobless shallow fetch with a sparse checkout downloads only the files under pstack/.
   git(clone, ["init", "-q"]);
   git(clone, ["fetch", "-q", "--depth=1", "--filter=blob:none", `${REPOSITORY}.git`, ref]);
   git(clone, ["sparse-checkout", "set", "--no-cone", ...FOLDERS.map((folder) => `/${folder}/`)]);
@@ -89,5 +89,5 @@ const source = scratch("upstream-clone-", (clone) => {
   return { repository: REPOSITORY, commit, folders: FOLDERS, trees };
 });
 writeFileSync(SOURCE, `${JSON.stringify(source, null, 2)}\n`);
-console.log(`pstack/ and cursor-team-kit/ now match cursor/plugins@${source.commit}.`);
+console.log(`pstack/ now matches cursor/plugins@${source.commit}.`);
 execFileSync(process.execPath, [join(ROOT, "scripts", "generate-pstack-harness-trees.mjs")], { stdio: "inherit" });
