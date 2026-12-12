@@ -108,10 +108,17 @@ function file(path) {
   return { bytes: readFileSync(path), executable: (statSync(path).mode & 0o111) !== 0 };
 }
 
-const skills = readdirSync(SKILLS).filter((name) => existsSync(join(SKILLS, name, "SKILL.md")));
+// Every skill the plugin ships, by name, with the folder it comes from.
+const SKILL_DIRS = new Map([
+  ...readdirSync(SKILLS)
+    .filter((name) => existsSync(join(SKILLS, name, "SKILL.md")))
+    .map((name) => [name, join(SKILLS, name)]),
+  ...TEAM_KIT_SKILLS.map((name) => [name, join(TEAM_KIT, "skills", name)]),
+]);
+const skills = [...SKILL_DIRS.keys()];
 
 function classify(skill) {
-  const dir = join(SKILLS, skill);
+  const dir = SKILL_DIRS.get(skill);
   const others = skills.filter((name) => name !== skill).join("|");
   const route = new RegExp(`the \\*\\*(?<bold>${others})\\*\\* skill|\`/(?<command>${others})\``, "g");
   const linksToSkill = (line, name) => line.includes(`(../${name}/`);
@@ -135,7 +142,7 @@ for (const [skill, { usesCursorNames, wrap }] of classes) {
   if (usesCursorNames.size > 0 && !wrap) problems.push(`skills/${skill}/SKILL.md uses Cursor names but has no H1`);
   for (const key of usesCursorNames) users.set(key, [...(users.get(key) ?? []), skill]);
   // Cursor runs a skill by its folder name and Antigravity lists it by its frontmatter `name`, so the two must match. The Agent Skills spec limits both to SKILL_NAME.
-  const frontmatter = readFileSync(join(SKILLS, skill, "SKILL.md"), "utf8").match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
+  const frontmatter = readFileSync(join(SKILL_DIRS.get(skill), "SKILL.md"), "utf8").match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
   const name = frontmatter.match(/^name:(.*)$/m)?.[1].trim().replace(/^(["'])(.*)\1$/, "$2");
   if (name !== skill) problems.push(`skills/${skill}/SKILL.md has name ${JSON.stringify(name ?? "")}, not its folder name ${skill}`);
   if (!SKILL_NAME.test(skill) || skill.length > 64) problems.push(`skills/${skill} is not lowercase words joined by hyphens, at most 64 characters`);
@@ -168,6 +175,8 @@ function render() {
     join(PSTACK, "README.md"),
   ];
   const files = new Map(copies.map((path) => [relative(PSTACK, path), file(path)]));
+  for (const skill of TEAM_KIT_SKILLS)
+    for (const path of walk(join(TEAM_KIT, "skills", skill))) files.set(relative(TEAM_KIT, path), file(path));
   files.set(ADAPTER, file(ADAPTER_SOURCE));
   for (const { path } of HOST_TEXT)
     files.get(path).bytes = Buffer.from(hostText(path, files.get(path).bytes.toString("utf8")));
@@ -186,8 +195,6 @@ function render() {
     entry.bytes = Buffer.from(text.replace(/^(---\n[\s\S]*?)\n---/, "$1\nmainAgent: false\n---"));
   }
   files.set("LICENSE", file(join(PSTACK, "LICENSE")));
-  for (const skill of TEAM_KIT_SKILLS)
-    for (const path of walk(join(TEAM_KIT, "skills", skill))) files.set(relative(TEAM_KIT, path), file(path));
   files.set("licenses/cursor-team-kit/LICENSE", file(join(TEAM_KIT, "LICENSE")));
   // With the upstream Agent Plugins $schema, a server flag decides how Antigravity loads the plugin, so declare its own.
   const manifest = { ...JSON.parse(readFileSync(join(PSTACK, "plugin.json"), "utf8")), $schema: SCHEMA };
