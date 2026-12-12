@@ -21,12 +21,13 @@ const COMMAND = "node scripts/generate-pstack-harness-trees.mjs";
 const { repository: GITHUB, commit: COMMIT } = JSON.parse(readFileSync(join(ROOT, "scripts", "upstream.json"), "utf8"));
 const LINK = /\]\(([^)\s]+)\)/g;
 const INSTALL = "agy plugin install https://github.com/just-joshn/agy-pstack/tree/main/harness/pstack/antigravity";
-// Antigravity's install notes go right after the Claude Code ones in these upstream passages.
+// Upstream writes Claude Code's install and setup notes into these shared passages. The Antigravity tree carries
+// Antigravity's in their place.
 const HOST_TEXT = [
   {
     path: "README.md",
-    after: /^claude code installs a generated copy[^\n]*\n\n/m,
-    text: `in antigravity:
+    claude: /^in claude code:\n[\s\S]*?^claude code installs a generated copy[^\n]*\n/m,
+    antigravity: `in antigravity:
 
 \`\`\`bash
 ${INSTALL}
@@ -36,27 +37,26 @@ antigravity has no update command for a plugin installed from github, so pstack 
 
 antigravity prefixes plugin skills, so \`/poteto-mode\` is \`/pstack:poteto-mode\`. the [antigravity adapter](./${ADAPTER}) maps every other cursor name. in antigravity, \`/pstack:setup-pstack\` writes your model choices to \`~/.gemini/config/rules/pstack-models.md\`, and a step that needs a cursor-only feature, such as bugbot or automations, is skipped with a one-line note. the antigravity plugin also bundles \`deslop\`, \`control-cli\`, and \`control-ui\` from \`cursor-team-kit\`, so you don't install anything else.
 
-antigravity installs a generated copy of pstack, including this readme and the guide, from [\`harness/pstack/antigravity/\`](https://github.com/just-joshn/agy-pstack/tree/main/harness/pstack/antigravity) in agy-pstack. the same generator command writes it.
-
+antigravity installs a generated copy of pstack, including this readme and the guide, from [\`harness/pstack/antigravity/\`](https://github.com/just-joshn/agy-pstack/tree/main/harness/pstack/antigravity) in [agy-pstack](https://github.com/just-joshn/agy-pstack). to change the antigravity copy, edit that repository's \`pstack/${ADAPTER}\` or generator, run \`${COMMAND}\` from its root, and commit the result. ci fails while the generated copy is out of date.
 `,
   },
   {
     path: `${GUIDE}/01-setup.md`,
-    after: /^In Claude Code, run [^\n]*\n\n/m,
-    text: `In Antigravity, run \`${INSTALL}\`. Antigravity prefixes plugin skills, so each command in this guide takes a \`pstack:\` prefix there too, and \`/pstack:setup-pstack\` writes its model rule to \`~/.gemini/config/rules/pstack-models.md\`. The [Antigravity adapter](../harness/antigravity.md) covers the other differences.\n\n`,
+    claude: /^In Claude Code, run [^\n]*\n/m,
+    antigravity: `In Antigravity, run \`${INSTALL}\`. Antigravity prefixes plugin skills, so each command in this guide takes a \`pstack:\` prefix there, such as \`/pstack:setup-pstack\`, which writes its model rule to \`~/.gemini/config/rules/pstack-models.md\`. The [Antigravity adapter](../harness/antigravity.md) covers the other differences.\n`,
   },
   {
     path: "skills/poteto-help/SKILL.md",
-    after: /^pstack is built for Cursor, and it also installs in Claude Code [^\n]*\n\n/m,
-    text: `It also installs in Antigravity with \`${INSTALL}\`. Commands take the same \`pstack:\` prefix there. The [Antigravity adapter](../../${ADAPTER}) maps the Cursor names, and a step that needs a Cursor-only feature is skipped with the same one-line note.\n\n`,
+    claude: /^pstack is built for Cursor, and it also installs in Claude Code [^\n]*\n/m,
+    antigravity: `pstack is built for Cursor, and it also installs in Antigravity with \`${INSTALL}\`. There, each command takes a \`pstack:\` prefix, such as \`/pstack:poteto-mode\`. The [Antigravity adapter](../../${ADAPTER}) maps the Cursor names, and a step that needs a Cursor-only feature, such as Bugbot or Automations, is skipped with a one-line note.\n`,
   },
 ];
 
 function hostText(path, text) {
   for (const passage of HOST_TEXT.filter((passage) => passage.path === path)) {
-    if (text.match(new RegExp(passage.after.source, "gm"))?.length !== 1)
-      throw new Error(`${path}: expected one Claude Code passage matching ${passage.after}`);
-    text = text.replace(passage.after, (match) => match + passage.text);
+    if (text.match(new RegExp(passage.claude.source, "gm"))?.length !== 1)
+      throw new Error(`${path}: expected one Claude Code passage matching ${passage.claude}`);
+    text = text.replace(passage.claude, () => passage.antigravity);
   }
   return text;
 }
