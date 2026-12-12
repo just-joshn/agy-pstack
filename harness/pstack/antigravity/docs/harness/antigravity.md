@@ -9,7 +9,7 @@ pstack skills use Cursor names. In Antigravity, read this file once per session,
 | `Task` | `invoke_subagent`. When the worker's role names a model, use `swarm` with `action: "add"` instead. See Models. |
 | `AskQuestion` | `ask_question`. In `-p` mode it returns `User Skipped`, so ask in plain text. |
 | Open a todolist, or copy steps into the todolist tool | Use `update_steps` if the session offers it. It holds at most 12 steps, so merge the rest. Otherwise keep the list in your reply and update it at each phase. |
-| Run another pstack skill (`/name` or "the **name** skill") | `read_file` `<pstack>/skills/<name>/SKILL.md` and follow it. Antigravity loads only `setup-pstack` on its own. When you tell the user to type it, write `/pstack:<name>`. |
+| Run another pstack skill (`/name` or "the **name** skill") | `read_file` `<pstack>/skills/<name>/SKILL.md` and follow it. Antigravity loads only `setup-pstack` and the `cursor-team-kit` skills on its own. When you tell the user to type it, write `/pstack:<name>`. |
 | `/deslop`, `control-cli`, or `control-ui` from `cursor-team-kit` | The plugin bundles them, and `verify-this`, so run them like another pstack skill. For `control-ui`, use Antigravity's `browser` subagent, or `/browser` in the CLI, when the repo has no browser harness of its own. |
 | `Grep`, `Glob` | `run_command` with `rg` when the session has no search tool. |
 
@@ -55,7 +55,7 @@ Antigravity loads every rule in `~/.gemini/config/rules/` into each new session,
 | `~/.cursor/plugins/`, `.cursor-plugin/plugin.json` | `~/.gemini/config/plugins/`, `plugin.json` at the plugin root |
 | `.cursor/rules/*.mdc`, always-applied rules | `AGENTS.md`, or `.agents/rules/<name>.md` with `trigger: always_on`. Antigravity drops a rule file with no valid `trigger`. The model rule is the exception. See Models. |
 | `https://github.com/cursor/plugins/blob/main/pstack/<path>` | `<pstack>/<path>` when that file exists. The plugin ships the skills, `docs/guide/`, and `README.md`. Read the local copy and never fetch it. Give the user the URL when they need a link. |
-| Transcripts in `~/.cursor/projects/<slug>/agent-transcripts/` | Antigravity stores each conversation as binary steps in `~/.gemini/antigravity-cli/conversations/<id>.db`, so there is no transcript to read. Skip a step that needs one, as in Cursor-only features. |
+| Transcripts in `~/.cursor/projects/<slug>/agent-transcripts/` | The system prompt names this conversation's transcript, `<appDataDir>/brain/<conversation-id>/.system_generated/logs/transcript.jsonl`, with one step per line. `transcript_full.jsonl` beside it keeps the fields that `transcript.jsonl` truncates. `brain/` holds every workspace's conversations, so list the active workspace's IDs with `sqlite3 <appDataDir>/conversation_summaries.db "select conversation_id from conversation_summaries where workspace_uris like '%<workspace path>%' order by last_modified_time desc"` and read only those. |
 
 ## Cursor-only features
 
