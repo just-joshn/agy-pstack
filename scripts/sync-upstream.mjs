@@ -14,6 +14,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE = join(ROOT, "scripts", "upstream.json");
 const REPOSITORY = "https://github.com/cursor/plugins";
 const FOLDERS = ["pstack", "cursor-team-kit"];
+// This repository's file inside pstack/, where upstream keeps its Claude Code adapter. Syncing keeps it and --check skips it.
+const ADAPTER = "pstack/docs/harness/antigravity.md";
 
 function git(cwd, args, env = {}) {
   return execFileSync("git", args, { cwd, env: { ...process.env, ...env }, encoding: "utf8" }).trim();
@@ -34,7 +36,7 @@ function treeOf(folder) {
   const dir = join(ROOT, folder);
   const paths = git(ROOT, ["ls-files", "-z", "-c", "-o", "--exclude-standard", "--deduplicate", "--", folder])
     .split("\0")
-    .filter((path) => path && existsSync(join(ROOT, path)))
+    .filter((path) => path && path !== ADAPTER && existsSync(join(ROOT, path)))
     .map((path) => relative(dir, join(ROOT, path)));
   return scratch("upstream-tree-", (repo) => {
     git(repo, ["init", "-q"]);
@@ -68,6 +70,7 @@ if (!ref || ref.startsWith("-") || /^[0-9a-f]{7,39}$/.test(ref)) {
   process.exit(2);
 }
 
+const adapter = readFileSync(join(ROOT, ADAPTER));
 const source = scratch("upstream-clone-", (clone) => {
   // A blobless shallow fetch with a sparse checkout downloads only the files under the two folders.
   git(clone, ["init", "-q"]);
@@ -80,6 +83,7 @@ const source = scratch("upstream-clone-", (clone) => {
     trees[folder] = git(clone, ["rev-parse", `${commit}:${folder}`]);
     rmSync(join(ROOT, folder), { recursive: true, force: true });
     cpSync(join(clone, folder), join(ROOT, folder), { recursive: true });
+    if (folder === "pstack") writeFileSync(join(ROOT, ADAPTER), adapter);
     if (treeOf(folder) !== trees[folder]) throw new Error(`${folder}/ did not copy exactly`);
   }
   return { repository: REPOSITORY, commit, folders: FOLDERS, trees };

@@ -13,8 +13,9 @@ const TEAM_KIT_SKILLS = ["control-cli", "control-ui", "deslop"];
 const OUT = join(ROOT, "harness", "pstack");
 const TREE = "antigravity";
 const ADAPTER = "docs/harness/antigravity.md";
-const ADAPTER_SOURCE = join(ROOT, "scripts", "antigravity.md");
 const GUIDE = "docs/guide";
+// The SKILL.md frontmatter fields Antigravity documents for plugin skills. Others, such as Cursor's icon, are dropped.
+const SKILL_FIELDS = new Set(["name", "description", "disable-model-invocation", "license", "compatibility"]);
 const SCHEMA = "https://antigravity.google/schemas/v1/plugin.json";
 const COMMAND = "node scripts/generate-pstack-harness-trees.mjs";
 const { repository: GITHUB, commit: COMMIT } = JSON.parse(readFileSync(join(ROOT, "scripts", "upstream.json"), "utf8"));
@@ -61,7 +62,7 @@ function hostText(path, text) {
 }
 const README = `# pstack harness tree
 
-This folder is generated from \`pstack/\` and \`cursor-team-kit/\`, copies of those folders of [cursor/plugins@${COMMIT.slice(0, 7)}](${GITHUB}/tree/${COMMIT}), and from \`scripts/antigravity.md\`. Do not edit it by hand.
+This folder is generated from \`pstack/\` and \`cursor-team-kit/\`, copies of those folders of [cursor/plugins@${COMMIT.slice(0, 7)}](${GITHUB}/tree/${COMMIT}), plus this repository's \`pstack/${ADAPTER}\`. Do not edit it by hand.
 
 Antigravity installs \`${TREE}/\`. The tree leaves out the rest of \`pstack/\`, such as \`pstack/automations\` and \`pstack/assets\`. A relative link to a pstack file that the tree leaves out points at that file in cursor/plugins at that commit instead.
 
@@ -147,7 +148,7 @@ for (const [skill, { usesCursorNames, wrap }] of classes) {
   if (name !== skill) problems.push(`skills/${skill}/SKILL.md has name ${JSON.stringify(name ?? "")}, not its folder name ${skill}`);
   if (!SKILL_NAME.test(skill) || skill.length > 64) problems.push(`skills/${skill} is not lowercase words joined by hyphens, at most 64 characters`);
 }
-const adapter = readFileSync(ADAPTER_SOURCE, "utf8");
+const adapter = readFileSync(join(PSTACK, ADAPTER), "utf8");
 for (const [key, using] of users) {
   if (!adapter.includes(key)) problems.push(`Antigravity adapter has no row for ${key}, used by ${using.join(", ")}`);
 }
@@ -172,12 +173,12 @@ function render() {
     ...walk(SKILLS),
     ...walk(join(PSTACK, "agents")),
     ...walk(join(PSTACK, GUIDE)),
+    join(PSTACK, ADAPTER),
     join(PSTACK, "README.md"),
   ];
   const files = new Map(copies.map((path) => [relative(PSTACK, path), file(path)]));
   for (const skill of TEAM_KIT_SKILLS)
     for (const path of walk(join(TEAM_KIT, "skills", skill))) files.set(relative(TEAM_KIT, path), file(path));
-  files.set(ADAPTER, file(ADAPTER_SOURCE));
   for (const { path } of HOST_TEXT)
     files.get(path).bytes = Buffer.from(hostText(path, files.get(path).bytes.toString("utf8")));
   const line =
@@ -185,19 +186,29 @@ function render() {
     "It maps the Cursor names in pstack skills to Antigravity.";
   for (const [skill, { wrap }] of classes) {
     const path = `skills/${skill}/SKILL.md`;
-    const text = files.get(path).bytes.toString("utf8");
+    const text = files
+      .get(path)
+      .bytes.toString("utf8")
+      .replace(/^---\n[\s\S]*?\n---\n/, (frontmatter) =>
+        frontmatter.replace(/^(?!---)([A-Za-z_-]+):.*\n(?:[ \t].*\n)*/gm, (field, key) => (SKILL_FIELDS.has(key) ? field : "")),
+      );
+    files.get(path).bytes = Buffer.from(text);
     if (wrap) files.get(path).bytes = Buffer.from(text.replace(/^(# .*)\n+/m, `$1\n\n${line}\n\n`));
   }
-  // Antigravity skips an agent whose model is a Cursor slug, and offers every agent as a main agent unless told otherwise.
+  // Antigravity skips an agent whose model is a Cursor slug, offers every agent as a main agent unless told otherwise,
+  // and has no is_background field.
   for (const [path, entry] of files) {
     if (!path.startsWith("agents/")) continue;
-    const text = entry.bytes.toString("utf8").replace(/^model: .*$/m, "model: inherit");
+    const text = entry.bytes.toString("utf8").replace(/^model: .*$/m, "model: inherit").replace(/^is_background: .*\n/m, "");
     entry.bytes = Buffer.from(text.replace(/^(---\n[\s\S]*?)\n---/, "$1\nmainAgent: false\n---"));
   }
   files.set("LICENSE", file(join(PSTACK, "LICENSE")));
-  files.set("licenses/cursor-team-kit/LICENSE", file(join(TEAM_KIT, "LICENSE")));
   // With the upstream Agent Plugins $schema, a server flag decides how Antigravity loads the plugin, so declare its own.
-  const manifest = { ...JSON.parse(readFileSync(join(PSTACK, "plugin.json"), "utf8")), $schema: SCHEMA };
+  const manifest = {
+    ...JSON.parse(readFileSync(join(PSTACK, "plugin.json"), "utf8")),
+    $schema: SCHEMA,
+    repository: "https://github.com/just-joshn/agy-pstack",
+  };
   files.set("plugin.json", { bytes: Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`), executable: false });
   for (const [path, entry] of files) {
     if (!path.endsWith(".md")) continue;
