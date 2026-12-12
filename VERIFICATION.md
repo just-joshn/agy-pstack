@@ -4,7 +4,9 @@ Target: Antigravity CLI `1.5.29` on macOS. The CLI updated during initial reconn
 
 ## Release package 0.15.52
 
-The version bump changed only `version` in `plugin.json`. All other package bytes and executable bits match the `0.15.51` package used in the live sessions below. Both clean `0.15.52` builds passed the package comparison. The strict validator passed, the hosted schema accepted the manifest, and an isolated install listed `pstack` `0.15.52` with the same component names. The package digest is `4e1396cb130c90ab9b88b561b60a264bed0092a9df1cf83665c827a2e05f598c`. See the [release commands and output](evidence/release-0.15.52.txt).
+Both clean `0.15.52` builds and the isolated install matched across 631 paths, bytes, and executable bits. Strict validation and the hosted manifest schema passed. The CLI listed `pstack` `0.15.52` with 60 skills and three agents. The installed tree contains the Antigravity adaptor, and the upstream docs link to the Claude Code adaptor at the pinned commit. The package digest is `824bc27e02e53b183b3a3c5538ac5fb91babf23064118c0b2446f04f4097a1e4`. See the [release commands and output](evidence/release-0.15.52.txt).
+
+The live sessions below used the earlier `0.15.51` build. The release changed the version, the README, and where the Claude Code links point. The Antigravity adaptor and agent definitions were unchanged.
 
 ## Upstream and package
 

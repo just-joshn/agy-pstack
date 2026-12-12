@@ -1,6 +1,6 @@
 # pstack for Antigravity
 
-pstack is Lauren Tan’s set of engineering skills, playbooks, and principles. This port packages the upstream workflows for Google Antigravity. The [upstream README](UPSTREAM.md), [guide](docs/guide/README.md), and [MIT license](LICENSE) come with the plugin.
+pstack is Lauren Tan’s set of engineering skills, playbooks, and principles. This package installs in Google Antigravity. It includes the [upstream README](UPSTREAM.md), [guide](docs/guide/README.md), and [MIT license](LICENSE). The upstream README and guide also describe Cursor and Claude Code. Links to the Claude Code adaptor point to the pinned upstream source.
 
 ## Use the plugin
 

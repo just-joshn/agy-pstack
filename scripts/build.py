@@ -143,7 +143,7 @@ def package(source):
         path: file
         for path, file in source.items()
         if path.startswith(("skills/", "agents/", "docs/guide/"))
-        or path in {"LICENSE", "docs/harness/claude-code.md"}
+        or path == "LICENSE"
     }
     files["UPSTREAM.md"] = source["README.md"]
     for path, file in list(files.items()):
