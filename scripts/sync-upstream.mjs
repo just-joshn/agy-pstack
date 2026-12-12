@@ -5,9 +5,9 @@
 //   node scripts/sync-upstream.mjs --check                        fail if either folder differs from scripts/upstream.json
 
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -28,12 +28,22 @@ function scratch(prefix, use) {
   }
 }
 
-// The git tree hash of a folder on disk. Any changed byte, file mode, added file, or removed file changes it.
-function treeOf(dir) {
+// The git tree hash of the files under a folder that this repository would commit, so files git ignores, such as
+// .DS_Store, don't count. Any changed byte, file mode, added file, or removed file changes it.
+function treeOf(folder) {
+  const dir = join(ROOT, folder);
+  const paths = git(ROOT, ["ls-files", "-z", "-c", "-o", "--exclude-standard", "--deduplicate", "--", folder])
+    .split("\0")
+    .filter((path) => path && existsSync(join(ROOT, path)))
+    .map((path) => relative(dir, join(ROOT, path)));
   return scratch("upstream-tree-", (repo) => {
     git(repo, ["init", "-q"]);
     const env = { GIT_DIR: join(repo, ".git"), GIT_WORK_TREE: dir };
-    git(dir, ["-c", "core.autocrlf=false", "add", "-A", "-f", "."], env);
+    execFileSync("git", ["-c", "core.autocrlf=false", "add", "-f", "--pathspec-from-file=-", "--pathspec-file-nul"], {
+      cwd: dir,
+      env: { ...process.env, ...env },
+      input: paths.join("\0"),
+    });
     return git(dir, ["write-tree"], env);
   });
 }
@@ -42,7 +52,7 @@ const ref = process.argv[2];
 
 if (ref === "--check") {
   const source = JSON.parse(readFileSync(SOURCE, "utf8"));
-  const drifted = FOLDERS.filter((folder) => treeOf(join(ROOT, folder)) !== source.trees[folder]);
+  const drifted = FOLDERS.filter((folder) => treeOf(folder) !== source.trees[folder]);
   for (const folder of drifted)
     console.log(`FAIL ${folder}/ differs from ${folder}/ in cursor/plugins@${source.commit}`);
   if (drifted.length > 0) {
@@ -70,7 +80,7 @@ const source = scratch("upstream-clone-", (clone) => {
     trees[folder] = git(clone, ["rev-parse", `${commit}:${folder}`]);
     rmSync(join(ROOT, folder), { recursive: true, force: true });
     cpSync(join(clone, folder), join(ROOT, folder), { recursive: true });
-    if (treeOf(join(ROOT, folder)) !== trees[folder]) throw new Error(`${folder}/ did not copy exactly`);
+    if (treeOf(folder) !== trees[folder]) throw new Error(`${folder}/ did not copy exactly`);
   }
   return { repository: REPOSITORY, commit, folders: FOLDERS, trees };
 });
