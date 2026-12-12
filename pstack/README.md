@@ -37,6 +37,8 @@ in antigravity:
 agy plugin install https://github.com/just-joshn/agy-pstack/tree/main/harness/pstack/antigravity
 ```
 
+antigravity has no update command for a plugin installed from github, so pstack stays on the version you installed. to update, run the same `agy plugin install` command again. it replaces the installed copy.
+
 antigravity prefixes plugin skills, so `/poteto-mode` is `/pstack:poteto-mode`. the [antigravity adapter](./docs/harness/antigravity.md) maps every other cursor name. in antigravity, `/pstack:setup-pstack` writes your model choices to `~/.gemini/config/rules/pstack-models.md`, and a step that needs a cursor-only feature, such as bugbot or automations, is skipped with a one-line note.
 
 antigravity installs a generated copy of pstack, including this readme and the guide, from [`harness/pstack/antigravity/`](https://github.com/just-joshn/agy-pstack/tree/main/harness/pstack/antigravity) in agy-pstack. the same generator command writes it.
