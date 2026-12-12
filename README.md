@@ -18,6 +18,6 @@ python3 scripts/verify.py dist/pstack dist/rebuild
 agy plugin validate --strict dist/rebuild
 ```
 
-To build offline, pass `--upstream /path/to/cursor/plugins` with the same commit already present. The output directory must be new. Files in `dist/pstack` are generated. Update `native/` for Antigravity-specific changes and `upstream.lock` for source updates.
+To build offline, pass `--upstream /path/to/cursor/plugins` with the same commit already present. The output directory must be new. Files in `dist/pstack` are generated. Update `native/` for Antigravity-specific changes and `upstream.lock` for source updates. Set the port version in `VERSION` and record release changes in the [changelog](CHANGELOG.md).
 
 The [contract](CONTRACT.md) lists the upstream behaviors and how they map to Antigravity. The [adaptor](dist/pstack/docs/harness/antigravity.md) describes the installed workflow. The [verification record](VERIFICATION.md) gives the exact commands and observed results.

@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "pstack",
   "displayName": "pstack",
-  "version": "0.15.51",
+  "version": "0.15.52",
   "description": "Engineering workflows for code investigation, design, implementation, review, and verification.",
   "author": {
     "name": "Lauren Tan"

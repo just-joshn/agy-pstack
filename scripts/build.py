@@ -168,7 +168,7 @@ def package(source):
         "$schema": "https://antigravity.google/schemas/v1/plugin.json",
         "name": upstream_manifest["name"],
         "displayName": "pstack",
-        "version": upstream_manifest["version"],
+        "version": (ROOT / "VERSION").read_text().strip(),
         "description": "Engineering workflows for code investigation, design, implementation, review, and verification.",
         "author": upstream_manifest["author"],
         "homepage": f"{UPSTREAM}/tree/{PIN}/pstack",

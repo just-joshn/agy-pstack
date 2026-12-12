@@ -2,9 +2,13 @@
 
 Target: Antigravity CLI `1.5.29` on macOS. The CLI updated during initial reconnaissance. The final loader and conversation probes below were repeated on `1.5.29` with `AGY_CLI_DISABLE_AUTO_UPDATE=true`.
 
+## Release package 0.15.52
+
+The version bump changed only `version` in `plugin.json`. All other package bytes and executable bits match the `0.15.51` package used in the live sessions below. Both clean `0.15.52` builds passed the package comparison. The strict validator passed, the hosted schema accepted the manifest, and an isolated install listed `pstack` `0.15.52` with the same component names. The package digest is `4e1396cb130c90ab9b88b561b60a264bed0092a9df1cf83665c827a2e05f598c`. See the [release commands and output](evidence/release-0.15.52.txt).
+
 ## Upstream and package
 
-Run from the clean-room root:
+These commands were first run against port version `0.15.51`. Running them from the current clean-room root builds the version in `VERSION` instead.
 
 ```sh
 export AGY_CLI_DISABLE_AUTO_UPDATE=true
