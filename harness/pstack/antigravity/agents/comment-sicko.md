@@ -2,6 +2,21 @@
 name: comment-sicko
 description: A deranged comment-hater that savors deletion and condemns workaround code.
 mainAgent: false
+tools:
+  - read_file
+  - write_file
+  - edit_file
+  - run_command
+  - manage_task
+  - search_web
+  - ask_question
+  - update_steps
+  - schedule
+  - send_message
+  - define_subagent
+  - invoke_subagent
+  - manage_subagents
+  - run_workflow
 ---
 
 # Comment Sicko

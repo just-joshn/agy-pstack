@@ -19,6 +19,12 @@ const SKILL_FIELDS = new Set(["name", "description", "disable-model-invocation",
 // Skills copied once from cursor-team-kit, which is no longer maintained, and maintained in the tree. pstack's workflows
 // call the first three, and control-ui names verify-this.
 const TEAM_KIT_SKILLS = ["control-cli", "control-ui", "deslop", "verify-this"];
+// An Antigravity agent with no tools list gets only read tools, and one with a tool it doesn't know fails to start.
+// These are a session's tools without swarm, which agents can't have, so pstack's agents keep their Cursor tools.
+const AGENT_TOOLS = [
+  "read_file", "write_file", "edit_file", "run_command", "manage_task", "search_web", "ask_question",
+  "update_steps", "schedule", "send_message", "define_subagent", "invoke_subagent", "manage_subagents", "run_workflow",
+];
 
 // Download pstack/ from cursor/plugins' main into a temporary directory, fetching only the files under pstack/.
 const DOWNLOAD = mkdtempSync(join(tmpdir(), "cursor-plugins-"));
@@ -205,10 +211,11 @@ function render() {
   }
   // Antigravity skips an agent whose model is a Cursor slug, offers every agent as a main agent unless told otherwise,
   // and has no is_background field.
+  const tools = AGENT_TOOLS.map((tool) => `\n  - ${tool}`).join("");
   for (const [path, entry] of files) {
     if (!path.startsWith("agents/")) continue;
     const text = entry.bytes.toString("utf8").replace(/^model: .*$/m, "model: inherit").replace(/^is_background: .*\n/m, "");
-    entry.bytes = Buffer.from(text.replace(/^(---\n[\s\S]*?)\n---/, "$1\nmainAgent: false\n---"));
+    entry.bytes = Buffer.from(text.replace(/^(---\n[\s\S]*?)\n---/, `$1\nmainAgent: false\ntools:${tools}\n---`));
   }
   files.set("LICENSE", file(join(PSTACK, "LICENSE")));
   // With the upstream Agent Plugins $schema, a server flag decides how Antigravity loads the plugin, so declare its own.
