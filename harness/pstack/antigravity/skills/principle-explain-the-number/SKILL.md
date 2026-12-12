@@ -4,8 +4,6 @@ description: "Apply before you measure, and before you trust, report, or act on 
 disable-model-invocation: true
 ---
 
-In Antigravity, read [the Antigravity adaptor](../../docs/harness/antigravity.md) before following this skill. It takes precedence over host-specific instructions in pstack.
-
 # Explain the Number
 
 - **Write the decision before you run.** Name the result that would change it, and the noise floor. Stop when the run-to-run spread is larger than the effect.

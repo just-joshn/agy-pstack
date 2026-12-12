@@ -4,9 +4,9 @@ description: "Use for \"automate me\", \"create/update/refresh my -mode skill\",
 disable-model-invocation: true
 ---
 
-In Antigravity, read [the Antigravity adaptor](../../docs/harness/antigravity.md) before following this skill. It takes precedence over host-specific instructions in pstack.
-
 # Automate me
+
+In Antigravity, read [the Antigravity adaptor](../../docs/harness/antigravity.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Antigravity.
 
 A guided flow for turning the user's working conventions into a skill agents will follow. The output is one `-mode` skill tailored to them (e.g. `jay-mode`, `priya-mode`).
 

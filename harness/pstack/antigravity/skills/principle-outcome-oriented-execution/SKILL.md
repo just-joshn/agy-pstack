@@ -4,8 +4,6 @@ description: "Apply during planned rewrites and migrations with explicit phase b
 disable-model-invocation: true
 ---
 
-In Antigravity, read [the Antigravity adaptor](../../docs/harness/antigravity.md) before following this skill. It takes precedence over host-specific instructions in pstack.
-
 # Outcome-Oriented Execution
 
 Optimize for the intended, verifiable end state rather than preserving smooth intermediate states.

@@ -4,9 +4,9 @@ description: "Spawn N parallel candidates at the same task, pick a base, graft t
 disable-model-invocation: true
 ---
 
-In Antigravity, read [the Antigravity adaptor](../../docs/harness/antigravity.md) before following this skill. It takes precedence over host-specific instructions in pstack.
-
 # Arena
+
+In Antigravity, read [the Antigravity adaptor](../../docs/harness/antigravity.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Antigravity.
 
 Open a todolist with one entry per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify) before launching anything.
 

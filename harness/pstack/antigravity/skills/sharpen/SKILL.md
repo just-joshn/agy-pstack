@@ -4,8 +4,6 @@ description: "Make a task deeper, not bigger, then rewrite the prompt. Use for /
 disable-model-invocation: true
 ---
 
-In Antigravity, read [the Antigravity adaptor](../../docs/harness/antigravity.md) before following this skill. It takes precedence over host-specific instructions in pstack.
-
 I want a deeper version of this task, not a bigger one. Before rewriting it, do four things:
 
 1. Say what a top professional in this field would do here that I'm not asking for.

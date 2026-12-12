@@ -4,8 +4,6 @@ description: "Apply when designing commands, lifecycle steps, or processing loop
 disable-model-invocation: true
 ---
 
-In Antigravity, read [the Antigravity adaptor](../../docs/harness/antigravity.md) before following this skill. It takes precedence over host-specific instructions in pstack.
-
 # Make Operations Idempotent
 
 Design every state-changing operation to converge to the correct state however many times it runs and wherever the previous run stopped.

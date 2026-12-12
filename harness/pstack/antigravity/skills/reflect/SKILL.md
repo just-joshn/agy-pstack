@@ -4,9 +4,9 @@ description: Mine the active transcript for durable learnings and route each to 
 disable-model-invocation: true
 ---
 
-In Antigravity, read [the Antigravity adaptor](../../docs/harness/antigravity.md) before following this skill. It takes precedence over host-specific instructions in pstack.
-
 # Reflect
+
+In Antigravity, read [the Antigravity adaptor](../../docs/harness/antigravity.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Antigravity.
 
 Mine this conversation for durable learnings and route each to an edit on an existing skill.
 

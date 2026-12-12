@@ -4,8 +4,6 @@ description: "Apply when sequencing an addition, refactor, or rewrite. Remove de
 disable-model-invocation: true
 ---
 
-In Antigravity, read [the Antigravity adaptor](../../docs/harness/antigravity.md) before following this skill. It takes precedence over host-specific instructions in pstack.
-
 # Subtract Before You Add
 
 When evolving a system, remove complexity first, then build. Default to subtraction.

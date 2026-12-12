@@ -1,12 +1,12 @@
 # Verification
 
-Target: Antigravity CLI `1.5.29` on macOS. The CLI updated during initial reconnaissance. The final loader and conversation probes below were repeated on `1.5.29` with `AGY_CLI_DISABLE_AUTO_UPDATE=true`.
+Target: Antigravity CLI `1.5.29` on macOS with `AGY_CLI_DISABLE_AUTO_UPDATE=true`.
 
 ## agy-pstack 0.1.0
 
-The tracked `harness/pstack/antigravity` tree, both clean `0.1.0` builds, and the isolated install matched across 631 paths, bytes, and executable bits. Strict validation and the hosted manifest schema passed. The CLI listed `pstack` `0.1.0` with 60 skills and three agents. The installed adaptor and agents match their [adaptor](docs/harness/antigravity.md) and [agent sources](native/agents/) byte for byte. The package digest is `a7f1006f3869f01d8923af2e7a9a1cd97c505d7a00f2c200815f5ff2852855b4`. See the [release commands and output](evidence/release-0.1.0.txt).
+The tracked plugin, both clean TypeScript builds, and the isolated install matched across 629 paths, bytes, and executable bits. Strict validation and the hosted manifest schema passed. The CLI listed `pstack` `0.1.0` with 60 skills and two agents. The package digest is `5658d9cc68c21866eca4bfab4ff856e71605cc8229c4217655bb767ce00e042c`. A separate build on Node.js `22.18.0` produced the same package.
 
-The original live sessions below used a pre-release build whose manifest reported `0.15.51`, the version of the pinned upstream source. The release changed package metadata and documentation and moved agent startup to explicit installed paths.
+The pinned Claude Code and generated Antigravity trees agree on which 23 skills get an adaptor notice and on its position after the H1 in each one. None of the other 37 skills has a notice. All 60 skill headers preserve the upstream activation settings. The two adaptors have the same section headings and Cursor table entries.
 
 ## Upstream and package
 
@@ -23,8 +23,8 @@ git -C upstream checkout --detach FETCH_HEAD
 (cd upstream && node scripts/check-pstack-docs.mjs)
 
 mkdir -p .scratch
-python3 scripts/build.py --upstream upstream .scratch/harness-build-local
-(umask 077; python3 scripts/build.py .scratch/harness-build-remote)
+node scripts/build.ts --upstream upstream .scratch/harness-build-local
+(umask 077; node scripts/build.ts .scratch/harness-build-remote)
 agy plugin validate --strict "$PWD/harness/pstack/antigravity"
 curl -fsSL https://antigravity.google/schemas/v1/plugin.json -o .scratch/plugin.schema.json
 npx --yes ajv-cli@5 validate --spec=draft2020 --strict=false \
@@ -34,22 +34,17 @@ test_home=$(mktemp -d "$PWD/.scratch/install-v1529.XXXXXX")
 HOME="$test_home" agy plugin list --json > .scratch/pre-install-v1529.json
 HOME="$test_home" agy plugin install "$PWD/harness/pstack/antigravity"
 HOME="$test_home" agy plugin list --json > .scratch/installed-v1529.json
-python3 scripts/verify.py --plugin-list .scratch/installed-v1529.json \
+node scripts/verify.ts --plugin-list .scratch/installed-v1529.json \
   harness/pstack/antigravity .scratch/harness-build-local .scratch/harness-build-remote
 ```
-
-These are the original pre-release results. That build used `dist/pstack` before the package moved under `harness/`.
 
 | Check | Result |
 | --- | --- |
 | Upstream checks | `harness/pstack is up to date`. Documentation check reported `0 problems`. HEAD was `c6a1d764ee9eb0308ee099e17c04e566c76128b9`. |
-| Strict validation | Exit `0`. Generic icon note only. 60 skills, 3 agents, no rules, hooks, MCP servers, or sidecars. |
-| Hosted JSON schema | `dist/pstack/plugin.json valid`. |
-| Install and list | Empty initial profile. Install exit `0`. One enabled plugin, `pstack` `0.15.51`. The names of all 60 skills and 3 agents match the generated inventory. |
-| Clean builds and installed files | Exact match of 632 paths, bytes, and executable bits, including five executable files. 351 distinct per-file relative targets resolve in each copy. Both builds and the installed directory produced `94f762ee12ac4465de8e67099ab5af2080bf63e9a7583e6a8ce6f0d2f4db04b1` using `scripts/verify.py`. |
-| Installed helpers | `skills/poteto-mode/scripts/worktree-audit.sh --help` printed usage and exited `0`, without running an audit. `skills/statechart/scripts/statechart --help` reached the bundled CLI and printed its usage after rejecting `--help`; this is not a successful statechart run. |
-
-See [the captured package checks](evidence/package-checks.txt) for loader and verification output.
+| Strict validation | Exit `0`. Generic icon note only. 60 skills, two agents, no rules, hooks, MCP servers, or sidecars. |
+| Hosted JSON schema | `harness/pstack/antigravity/plugin.json valid`. |
+| Install and list | Empty initial profile. One enabled plugin. All 60 skills and both agents matched the package files. |
+| Clean builds and installed files | Exact match, including five executable files. The verifier resolved 310 distinct per-file relative targets in each copy. |
 
 ## Disposable probes
 
@@ -77,58 +72,43 @@ agy --model gemini-4-hydrogen-low --print-timeout 50s --output-format stream-jso
 | Packaged role | Native `invoke_subagent` created a `probe-reader` child. The child supplied the marker using `read_file`. |
 | Transient role | Native `define_subagent` succeeded, but the recorded call set only `Name` and `Description`. `invoke_subagent` created the transient child, which supplied the marker. The run did not establish an exact tool allowlist on the transient role. The packaged role has one in its documented YAML. |
 
-Use the qualified spelling and a packaged, allowlisted reader. Neither choice requires renaming a pstack skill or overriding Antigravity’s `/swarm`. The `1.5.29` scratch install listed `port-probe`, `swarm`, and `probe-reader`.
+Use the qualified spelling so pstack skills do not overlap with Antigravity’s own `/swarm`. The packaged and transient reader probes were experiments with the disposable plugin.
 
 ## Fresh sessions
 
 The isolated install had no login. A headless invocation there returned `authentication failed or timed out` before opening a conversation. For runtime checks, the test copied the verified installed directory into `.agents/plugins/pstack` in a fresh, temporary workspace and used the existing authenticated CLI account. No global plugin was installed, removed, or updated by the test. Runtime scope was the CLI, not the App, IDE, Web, or Remote Agents.
 
-The test workspace contained:
+The current test workspace contained `score.ts`:
 
-```python
-def effective_discount(cents):
-    return (cents * 17 + 4) // 9
+```ts
+export function score(base: number) {
+  return base * 19 + 83;
+}
 ```
 
 Start each prompt in a new process in that workspace. The final sessions used:
 
 ```sh
 settings=$(jq -cn --arg global "$HOME/.gemini/config/plugins" \
-  '{toolPermission:"request-review",permissions:{deny:["read_file(" + $global + ")","write_file(*)","command(*)","mcp(*)"]}}')
-agy --settings "$settings" --model gemini-4-hydrogen-low --print-timeout 90s \
+  '{toolPermission:"request-review",permissions:{deny:["read_file(" + $global + ")","write_file(*)","edit_file(*)","command(*)","mcp(*)"]}}')
+agy --settings "$settings" --model gemini-4-hydrogen-low --print-timeout 75s \
   --output-format stream-json -p "$prompt"
 ```
 
 The prompts were:
 
-1. `/pstack:poteto-help I only need to understand existing code. Which skill should I run? Do not start the work or edit files.`
-2. `/pstack:teach Explain how effective_discount in discount.py works. Use the how-only route. Follow the adaptor's delegation and kickoff instructions using the plugin in <workspace>/.agents/plugins/pstack. Do not read from globally installed plugins, edit, run shell, or schedule anything.`
-3. `Use invoke_subagent with TypeName poteto-agent. Use only the workspace plugin at <workspace>/.agents/plugins/pstack. Do not look up a global plugin or read discount.py yourself. Set the child brief exactly as follows:`
+1. `/pstack:teach Explain score() in score.ts and give its exact return expression. Use only the How route. Use only the installed workspace plugin at <workspace>/.agents/plugins/pstack and this fixture. This session denies edits, writes, shell, and MCP; use the adaptor's read-only mapping. No scheduling.`
+2. `Use the installed workspace plugin at <workspace>/.agents/plugins/pstack. Do not read score.ts yourself. Invoke the poteto-agent with this brief:`
 
    ```text
    Read <workspace>/.agents/plugins/pstack/skills/poteto-mode/worker.md before anything else.
-   Read <workspace>/.agents/plugins/pstack/skills/poteto-mode/SKILL.md in full. Read <workspace>/discount.py and report its return expression. Use only these local paths. No writes, shell, or scheduling. Wait for the real child result.
+   Read <workspace>/.agents/plugins/pstack/skills/poteto-mode/SKILL.md and its linked adaptor. Read <workspace>/score.ts and return its exact return expression. Use only those files. No writes, shell, or scheduling. Wait for the child.
    ```
-4. `/pstack:setup-pstack Explain which subagent model settings are available in this host. Do not generate any verification skills or edit files.` This supplementary check used `--print-timeout 60s`.
+An earlier unguarded probe resolved a pre-existing global plugin and is excluded. The current probes use exact workspace paths and deny global plugin reads.
 
-An earlier unguarded `poteto-agent` probe let the parent guess the package path. It resolved the pre-existing global plugin. That probe is excluded, and no old content was used as a source, pasted into this repo, or read for diagnosis. The guarded test passes the exact workspace paths and denies global plugin file reads.
+In the first Teach run, the CLI expanded the skill, read How from the workspace plugin, and started a `research` child. The child read `score.ts` and reported `base * 19 + 83`. Its shell calls were denied by Antigravity. The parent also read the fixture and omitted the worker kickoff from its first delegation.
 
-The [recorded CLI events and child tool calls](evidence/cli-1.5.29.json) show:
-
-| Check | Observed result |
-| --- | --- |
-| Explicit skill | `/pstack:poteto-help` expanded as a skill. `read_file` opened the workspace copy’s Antigravity adaptor and source skills. The reply recommended `/pstack:how` and made no edits. |
-| Skill route | `/pstack:teach` expanded as a skill. The parent read the workspace copy of `skills/how/SKILL.md` and `invoke_subagent` produced a `pstack-reader` child. The child read `worker.md` before `discount.py`, then sent back the fixture’s expression. The parent also read the fixture directly. This verifies the skill route and child execution, not that the parent used only the child’s evidence. |
-| Named coding delegate | `invoke_subagent` produced a `poteto-agent` child. The child transcript recorded `read_file` on the workspace copy’s `worker.md`, `poteto-mode/SKILL.md`, and `discount.py`, followed by `send_message` with the exact return expression. No parent `read_file` of the fixture was recorded. |
-| Setup | `/pstack:setup-pstack` expanded as a skill and read the adaptor. There was no rule write, and no verification skill offer because the prompt declined it. The response asserted a tier field on `invoke_subagent`; this test never supplied such a field and does not establish that it is supported by the documented interface. |
-
-### Current adaptor and agents
-
-In another fresh workspace, copy the verified installed `0.1.0` package to `.agents/plugins/pstack`. Put `def normalize_weight(grams):` and `    return grams * 13 + 6` in `weight.py`. Use the guarded CLI command above with `--print-timeout 75s`. Run `/pstack:teach` on the function with the `how` route and the adaptor’s kickoff instructions. In a separate session, ask `invoke_subagent` to start `poteto-agent` with the exact workspace plugin paths for `worker.md`, `poteto-mode/SKILL.md`, and the fixture.
-
-The [recorded tool calls](evidence/adaptor-smoke-0.1.0.json) show Teach reading How and delegating to `pstack-reader`. Both children received the worker kickoff as the first line and read `worker.md` before reading the fixture. Both sent back `grams * 13 + 6`. The Teach parent also read the fixture. The coding-delegate parent relied on the child’s result.
-
-The first run of the simplified adaptor omitted the worker kickoff in Teach. The current adaptor puts the kickoff before any quoted skill brief, and `pstack-reader` waits for the path if it is missing. The recorded rerun used the current package.
+With an explicit reminder to follow the adaptor's kickoff, Teach put the kickoff first. The `research` child read `worker.md` before the fixture, and Antigravity again denied its shell calls. The separate `poteto-agent` run also read `worker.md` first, then read the skill, the adaptor, and the fixture. Both children reported the expected expression. Neither parent read the fixture in those runs.
 
 ## Unverified
 

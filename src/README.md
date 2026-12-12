@@ -13,4 +13,4 @@ agy plugin list --json
 
 In the CLI, use `/pstack:poteto-mode` followed by your goal and a checkable finish condition. Use `/pstack:poteto-help` to pick a skill and `/pstack:swarm` for pstack’s parallel-worker workflow. Antigravity’s `/swarm` is a separate command.
 
-The [Antigravity adaptor](docs/harness/antigravity.md) applies to every bundled workflow. Read it when the upstream guide describes Cursor or Claude Code. [The inventory](docs/inventory.json) records the upstream commit, skills, agents, and bundled references.
+Read the [Antigravity adaptor](docs/harness/antigravity.md) when a skill points to it or the upstream guide describes Cursor or Claude Code.

@@ -4,8 +4,6 @@ description: "Check a TLA+ model with TLC or a Lean 4 proof and draw it as Merma
 disable-model-invocation: true
 ---
 
-In Antigravity, read [the Antigravity adaptor](../../docs/harness/antigravity.md) before following this skill. It takes precedence over host-specific instructions in pstack.
-
 # Statechart
 
 Draw how a TLA+ system moves between states or how a Lean 4 proof works, in the operator's words.

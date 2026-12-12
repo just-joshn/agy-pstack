@@ -12,14 +12,14 @@ agy-pstack has its own release version in `VERSION`. The [changelog](CHANGELOG.m
 
 ## Rebuild
 
-Use Python 3.10 or later and Git. The build fetches the exact commit in [`upstream.lock`](upstream.lock) and reads the Git tree at that commit. It does not need an npm install or an editable upstream checkout.
+Use Node.js 22.18 or later and Git. The build fetches the exact commit in [`upstream.lock`](upstream.lock) and reads its Git objects. It needs no npm install or upstream checkout.
 
 ```sh
-python3 scripts/build.py .scratch/rebuild
-python3 scripts/verify.py harness/pstack/antigravity .scratch/rebuild
+node scripts/build.ts .scratch/rebuild
+node scripts/verify.ts harness/pstack/antigravity .scratch/rebuild
 agy plugin validate --strict .scratch/rebuild
 ```
 
-To build offline, pass `--upstream /path/to/cursor/plugins` with the same commit already present. The output directory must be new. Edit the [Antigravity adaptor](docs/harness/antigravity.md) or the agent definitions in [`native/agents/`](native/agents) at their source paths. When updating `upstream.lock`, review the native agent definitions against any upstream agent changes. Validate a clean build before replacing the generated tree.
+To build offline, pass `--upstream /path/to/cursor/plugins` with the same commit already present. The output directory must be new. Edit the [Antigravity adaptor](src/antigravity.md) or the agent definitions in [`src/agents/`](src/agents) at their source paths. When updating `upstream.lock`, review the Antigravity agent definitions against any upstream agent changes. Validate a clean build before replacing the generated tree.
 
 The [contract](CONTRACT.md) lists the upstream behaviors and how they map to Antigravity. The [verification record](VERIFICATION.md) gives the exact commands and observed results.
