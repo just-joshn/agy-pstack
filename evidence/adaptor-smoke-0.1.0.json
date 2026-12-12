@@ -1,0 +1,37 @@
+{
+  "teach": {
+    "status": "SUCCESS",
+    "expandedCommands": [
+      {
+        "name": "pstack:teach",
+        "type": "skill"
+      }
+    ],
+    "parentReads": [
+      "<workspace>/.agents/plugins/pstack/docs/harness/antigravity.md",
+      "<workspace>/weight.py",
+      "<workspace>/.agents/plugins/pstack/skills/how/SKILL.md"
+    ],
+    "childType": "pstack-reader",
+    "childKickoff": "Read <workspace>/.agents/plugins/pstack/skills/poteto-mode/worker.md before anything else.",
+    "childReads": [
+      "<workspace>/.agents/plugins/pstack/skills/poteto-mode/worker.md",
+      "<workspace>/weight.py"
+    ],
+    "childReportedExpression": "grams * 13 + 6"
+  },
+  "worker": {
+    "status": "SUCCESS",
+    "expandedCommands": [],
+    "parentReads": [],
+    "childType": "poteto-agent",
+    "childKickoff": "Read <workspace>/.agents/plugins/pstack/skills/poteto-mode/worker.md before anything else.",
+    "childReads": [
+      "<workspace>/.agents/plugins/pstack/skills/poteto-mode/worker.md",
+      "<workspace>/.agents/plugins/pstack/skills/poteto-mode/SKILL.md",
+      "<workspace>/weight.py",
+      "<workspace>/.agents/plugins/pstack/docs/harness/antigravity.md"
+    ],
+    "childReportedExpression": "grams * 13 + 6"
+  }
+}

@@ -11,4 +11,4 @@ inheritMcp: false
 inheritCustomizations: false
 ---
 
-Read the worker instructions in the first line of your brief. Read only the files needed to answer the scoped question. Report paths, line numbers, and any missing evidence to the parent.
+Read `worker.md` at the absolute path in the first line of your brief. If the path is missing, ask the parent for it and wait before reviewing any files. Read only the files needed to answer the scoped question. Report paths, line numbers, and any missing evidence to the parent.

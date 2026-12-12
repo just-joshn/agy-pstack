@@ -89,14 +89,6 @@ def rewrite_links(path, text, files, source):
     return LINK.sub(replace, text)
 
 
-def native_agent(name, text):
-    frontmatter = FRONTMATTER.match(text)
-    upstream_fields = re.sub(r"^(?:is_background|model):.*\n?", "", frontmatter[1], flags=re.M)
-    header = (NATIVE / "agent-headers" / f"{name}.md").read_text().strip()
-    intro = (NATIVE / "agent-intros" / f"{name}.md").read_text().strip()
-    return f"---\n{upstream_fields.rstrip()}\n{header}\n---\n\n{intro}\n{text[frontmatter.end():]}"
-
-
 def inventory(files):
     skills = {match[1]: path for path in files if (match := SKILL_FILE.fullmatch(path))}
     names = "|".join(sorted(skills, key=lambda name: (-len(name), name)))
@@ -142,12 +134,14 @@ def package(source):
     files = {
         path: file
         for path, file in source.items()
-        if path.startswith(("skills/", "agents/", "docs/guide/"))
+        if path.startswith(("skills/", "docs/guide/"))
         or path == "LICENSE"
     }
     files["UPSTREAM.md"] = source["README.md"]
+    for agent in (NATIVE / "agents").glob("*.md"):
+        files[f"agents/{agent.name}"] = File(agent.read_bytes())
     for path, file in list(files.items()):
-        if not path.endswith(".md"):
+        if path.startswith("agents/") or not path.endswith(".md"):
             continue
         text = rewrite_links(path, file.text(), files, source)
         if SKILL_FILE.fullmatch(path):
@@ -156,13 +150,10 @@ def package(source):
                 raise ValueError(f"No skill frontmatter: {path}")
             start = frontmatter.end()
             text = text[:start] + "\n" + INTRO + text[start:].lstrip("\n")
-        elif path.startswith("agents/"):
-            text = native_agent(Path(path).stem, text)
         files[path] = File(text.encode(), file.executable)
 
     files[ADAPTOR] = File((ROOT / ADAPTOR).read_bytes())
-    for path in ("README.md", "agents/pstack-reader.md"):
-        files[path] = File((NATIVE / path).read_bytes())
+    files["README.md"] = File((NATIVE / "README.md").read_bytes())
 
     upstream_manifest = json.loads(source["plugin.json"].text())
     manifest = {

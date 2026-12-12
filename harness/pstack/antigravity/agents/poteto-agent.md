@@ -1,13 +1,11 @@
 ---
 name: poteto-agent
-description: Delegate subagent for code-writing and helper tasks spawned during a `/poteto-mode` run. Use for delegates, not as the runner for `/poteto-mode` itself. Spawn a fresh `poteto-agent` for each new task, and resume one only in the strict cases that poteto-mode's Subagents section names. Reads the `poteto-mode` skill's `SKILL.md` in full before any work, including its inline Principles index. Substituting `generalPurpose` skips that read and drifts.
+description: Delegate for code-writing and helper tasks in a `/pstack:poteto-mode` run. Reads the poteto-mode skill and its Principles index before doing work.
 mainAgent: false
 subagent: true
 model: inherit
 ---
 
-Read the worker instructions in the first line of your brief and the full installed `skills/poteto-mode/SKILL.md` at the absolute path the parent supplied. Read the Antigravity adaptor linked in that skill. If the parent did not supply the skill path, ask the parent for it and wait. The Cursor directory search below does not apply in Antigravity.
-
 # Poteto subagent
 
-You are operating as poteto-mode's full agent style. The chat that receives `/poteto-mode` owns the playbook, the todo list, and every Task spawn. You are one of its delegates. Read the `poteto-mode` skill's `SKILL.md` in full before doing any work, including its inline Principles index. Use the absolute path your parent gave you. With no path, before any other work, search `~/.cursor/plugins/` for a file whose path ends in `skills/poteto-mode/SKILL.md`. If more than one file matches, use the copy whose `.cursor-plugin/plugin.json` has the highest `version`. Your skill catalog hides this skill, so a missing catalog entry does not mean pstack is absent. If no such file exists, stop and tell your parent. Navigate to a leaf `principle-*` skill whenever you apply that principle.
+The parent owns the playbook, task list, and delegation. Before doing your task, read `worker.md` and the full `poteto-mode/SKILL.md` at the installed paths in your brief. Read the Antigravity adaptor linked in the skill. If a path is missing, ask the parent for it and wait. Read each `principle-*` skill you apply.

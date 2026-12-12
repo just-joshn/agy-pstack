@@ -4,9 +4,9 @@ Target: Antigravity CLI `1.5.29` on macOS. The CLI updated during initial reconn
 
 ## agy-pstack 0.1.0
 
-The tracked `harness/pstack/antigravity` tree, both clean `0.1.0` builds, and the isolated install matched across 631 paths, bytes, and executable bits. Strict validation and the hosted manifest schema passed. The CLI listed `pstack` `0.1.0` with 60 skills and three agents. The installed `docs/harness/antigravity.md` matches the [repository source](docs/harness/antigravity.md) byte for byte. The package digest is `3bdf46ed1e65304676d2253954d9ef25112c678f482bb0c8e6826caeab40eecc`. See the [release commands and output](evidence/release-0.1.0.txt).
+The tracked `harness/pstack/antigravity` tree, both clean `0.1.0` builds, and the isolated install matched across 631 paths, bytes, and executable bits. Strict validation and the hosted manifest schema passed. The CLI listed `pstack` `0.1.0` with 60 skills and three agents. The installed adaptor and agents match their [adaptor](docs/harness/antigravity.md) and [agent sources](native/agents/) byte for byte. The package digest is `a7f1006f3869f01d8923af2e7a9a1cd97c505d7a00f2c200815f5ff2852855b4`. See the [release commands and output](evidence/release-0.1.0.txt).
 
-The live sessions below used a pre-release build whose manifest reported `0.15.51`, the version of the pinned upstream source. The release changed package metadata, documentation, and where the Claude Code links point. The agent definitions were unchanged.
+The original live sessions below used a pre-release build whose manifest reported `0.15.51`, the version of the pinned upstream source. The release changed package metadata and documentation and moved agent startup to explicit installed paths.
 
 ## Upstream and package
 
@@ -121,6 +121,14 @@ The [recorded CLI events and child tool calls](evidence/cli-1.5.29.json) show:
 | Skill route | `/pstack:teach` expanded as a skill. The parent read the workspace copy of `skills/how/SKILL.md` and `invoke_subagent` produced a `pstack-reader` child. The child read `worker.md` before `discount.py`, then sent back the fixture’s expression. The parent also read the fixture directly. This verifies the skill route and child execution, not that the parent used only the child’s evidence. |
 | Named coding delegate | `invoke_subagent` produced a `poteto-agent` child. The child transcript recorded `read_file` on the workspace copy’s `worker.md`, `poteto-mode/SKILL.md`, and `discount.py`, followed by `send_message` with the exact return expression. No parent `read_file` of the fixture was recorded. |
 | Setup | `/pstack:setup-pstack` expanded as a skill and read the adaptor. There was no rule write, and no verification skill offer because the prompt declined it. The response asserted a tier field on `invoke_subagent`; this test never supplied such a field and does not establish that it is supported by the documented interface. |
+
+### Current adaptor and agents
+
+In another fresh workspace, copy the verified installed `0.1.0` package to `.agents/plugins/pstack`. Put `def normalize_weight(grams):` and `    return grams * 13 + 6` in `weight.py`. Use the guarded CLI command above with `--print-timeout 75s`. Run `/pstack:teach` on the function with the `how` route and the adaptor’s kickoff instructions. In a separate session, ask `invoke_subagent` to start `poteto-agent` with the exact workspace plugin paths for `worker.md`, `poteto-mode/SKILL.md`, and the fixture.
+
+The [recorded tool calls](evidence/adaptor-smoke-0.1.0.json) show Teach reading How and delegating to `pstack-reader`. Both children received the worker kickoff as the first line and read `worker.md` before reading the fixture. Both sent back `grams * 13 + 6`. The Teach parent also read the fixture. The coding-delegate parent relied on the child’s result.
+
+The first run of the simplified adaptor omitted the worker kickoff in Teach. The current adaptor puts the kickoff before any quoted skill brief, and `pstack-reader` waits for the path if it is missing. The recorded rerun used the current package.
 
 ## Unverified
 
