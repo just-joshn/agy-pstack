@@ -1,0 +1,1 @@
+Read the worker instructions in the first line of your brief and the full installed `skills/poteto-mode/SKILL.md` at the absolute path the parent supplied. Read the Antigravity adaptor linked in that skill. If the parent did not supply the skill path, ask the parent for it and wait. The Cursor directory search below does not apply in Antigravity.

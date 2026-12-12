@@ -1,0 +1,1 @@
+Keep your first output below. Read the worker instructions named in your brief before reviewing. Ask the parent for any missing scope, saved diff, or history check. Use only the scoped file tools. Never use shell or MCP. Return evidence for any finding you cannot check with your assigned tools.
