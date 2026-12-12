@@ -1,63 +1,38 @@
 #!/usr/bin/env node
 
-// Builds the Antigravity tree from cursor/plugins' pstack/ at the commit in scripts/upstream.json.
-//   node scripts/generate-pstack-harness-trees.mjs                  write harness/pstack/
-//   node scripts/generate-pstack-harness-trees.mjs --check          fail if harness/pstack/ is out of date
-//   node scripts/generate-pstack-harness-trees.mjs --update <ref>   pin a cursor/plugins branch or full commit SHA, then write
-
 import { execFileSync } from "node:child_process";
-import {
-  chmodSync,
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SOURCE_FILE = join(ROOT, "scripts", "upstream.json");
-// Skills copied once from cursor-team-kit, which is no longer maintained. They live only in the generated tree, which
-// keeps them as they are. pstack's workflows call the first three, and control-ui names verify-this.
-const TEAM_KIT_SKILLS = ["control-cli", "control-ui", "deslop", "verify-this"];
 const OUT = join(ROOT, "harness", "pstack");
 const TREE = "antigravity";
 const ADAPTER = "docs/harness/antigravity.md";
 const GUIDE = "docs/guide";
-// The SKILL.md frontmatter fields Antigravity documents for plugin skills. Others, such as Cursor's icon, are dropped.
-const SKILL_FIELDS = new Set(["name", "description", "disable-model-invocation", "license", "compatibility"]);
 const SCHEMA = "https://antigravity.google/schemas/v1/plugin.json";
 const COMMAND = "node scripts/generate-pstack-harness-trees.mjs";
+const GITHUB = "https://github.com/cursor/plugins";
+// The SKILL.md frontmatter fields Antigravity documents for plugin skills. Others, such as Cursor's icon, are dropped.
+const SKILL_FIELDS = new Set(["name", "description", "disable-model-invocation", "license", "compatibility"]);
+// Skills copied once from cursor-team-kit, which is no longer maintained, and maintained in the tree. pstack's workflows
+// call the first three, and control-ui names verify-this.
+const TEAM_KIT_SKILLS = ["control-cli", "control-ui", "deslop", "verify-this"];
 
-// Upstream's pstack/ at the pinned commit, in a temporary clone that only downloads the files under pstack/.
-const UPSTREAM = mkdtempSync(join(tmpdir(), "pstack-upstream-"));
-process.on("exit", () => rmSync(UPSTREAM, { recursive: true, force: true }));
-const git = (...args) => execFileSync("git", ["-C", UPSTREAM, ...args], { encoding: "utf8" }).trim();
-const source = JSON.parse(readFileSync(SOURCE_FILE, "utf8"));
-const update = process.argv.includes("--update") ? process.argv[process.argv.indexOf("--update") + 1] : undefined;
-if (update !== undefined && (!update || update.startsWith("-") || /^[0-9a-f]{7,39}$/.test(update))) {
-  console.log("FAIL --update takes a cursor/plugins branch, such as main, or a full 40-character commit SHA");
-  process.exit(1);
-}
-git("init", "-q");
-git("fetch", "-q", "--depth=1", "--filter=blob:none", `${source.repository}.git`, update ?? source.commit);
-git("sparse-checkout", "set", "--no-cone", "/pstack/");
-git("-c", "advice.detachedHead=false", "checkout", "-q", "FETCH_HEAD");
-if (update !== undefined) {
-  source.commit = git("rev-parse", "FETCH_HEAD");
-  writeFileSync(SOURCE_FILE, `${JSON.stringify(source, null, 2)}\n`);
-}
-const { repository: GITHUB, commit: COMMIT } = source;
-const PSTACK = join(UPSTREAM, "pstack");
+// Download pstack/ from cursor/plugins' main into a temporary directory, fetching only the files under pstack/.
+const DOWNLOAD = mkdtempSync(join(tmpdir(), "cursor-plugins-"));
+process.on("exit", () => rmSync(DOWNLOAD, { recursive: true, force: true }));
+for (const args of [
+  ["init", "-q"],
+  ["fetch", "-q", "--depth=1", "--filter=blob:none", `${GITHUB}.git`, "main"],
+  ["sparse-checkout", "set", "--no-cone", "/pstack/"],
+  ["-c", "advice.detachedHead=false", "checkout", "-q", "FETCH_HEAD"],
+])
+  execFileSync("git", ["-C", DOWNLOAD, ...args]);
+const PSTACK = join(DOWNLOAD, "pstack");
 const SKILLS = join(PSTACK, "skills");
-// The adapter is maintained in the generated tree. It goes where upstream keeps its Claude Code adapter.
+// The adapter is maintained in the tree. It goes where upstream keeps its Claude Code adapter.
 copyFileSync(join(OUT, TREE, ADAPTER), join(PSTACK, ADAPTER));
 const LINK = /\]\(([^)\s]+)\)/g;
 const INSTALL = "agy plugin install https://github.com/just-joshn/agy-pstack/tree/main/harness/pstack/antigravity";
@@ -102,11 +77,11 @@ function hostText(path, text) {
 }
 const README = `# pstack harness tree
 
-This folder is generated from \`pstack/\` in [cursor/plugins@${COMMIT.slice(0, 7)}](${GITHUB}/tree/${COMMIT}/pstack), the commit in \`scripts/upstream.json\`. Do not edit it by hand, except for \`${TREE}/${ADAPTER}\` and the ${TEAM_KIT_SKILLS.map((skill) => `\`${TREE}/skills/${skill}\``).join(", ")} skills, which are maintained here. The skills were copied once from cursor-team-kit.
+This folder is generated from \`pstack/skills\`, \`pstack/agents\`, \`pstack/${GUIDE}\`, \`pstack/README.md\`, \`pstack/LICENSE\`, and \`pstack/plugin.json\` in [cursor/plugins](${GITHUB}) \`main\`. Do not edit it by hand, except for \`${TREE}/${ADAPTER}\` and ${TEAM_KIT_SKILLS.map((skill) => `\`${TREE}/skills/${skill}\``).join(", ")}, which are maintained here.
 
-Antigravity installs \`${TREE}/\`. The tree leaves out the rest of \`pstack/\`, such as \`pstack/automations\` and \`pstack/assets\`. A relative link to a pstack file that the tree leaves out points at that file in cursor/plugins at that commit instead.
+Antigravity installs \`${TREE}/\`. The tree leaves out the rest of \`pstack/\`, such as \`pstack/automations\` and \`pstack/assets\`. A relative link to a pstack file that the tree leaves out points at that file on GitHub \`main\` instead.
 
-After editing them, run \`${COMMAND}\` from the repository root and commit the result. To move to a newer pstack, run \`${COMMAND} --update main\`.
+After editing those files, run \`${COMMAND}\` from the repository root and commit the result.
 `;
 
 const TERMS = [
@@ -249,7 +224,7 @@ function render() {
       const target = resolve(path, href);
       if (!target || target.split("/")[0] === ".." || has(files, target)) return link;
       const kind = statSync(join(PSTACK, target)).isDirectory() ? "tree" : "blob";
-      return `](${GITHUB}/${kind}/${COMMIT}/pstack/${target}${href.slice(href.search(/[#?]|$/))})`;
+      return `](${GITHUB}/${kind}/main/pstack/${target}${href.slice(href.search(/[#?]|$/))})`;
     });
     entry.bytes = Buffer.from(text);
   }
