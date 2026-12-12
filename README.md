@@ -15,8 +15,9 @@ Start a new conversation and run `/pstack:poteto-help` or `/pstack:poteto-mode`.
 | Path | What it is |
 | --- | --- |
 | `pstack/` | pstack, copied from cursor/plugins at `c6a1d764ee9eb0308ee099e17c04e566c76128b9`, plus the Antigravity install lines in its README, guide page 1, and `poteto-help`. |
+| `cursor-team-kit/` | The `deslop`, `control-cli`, and `control-ui` skills and their license, copied from cursor/plugins at the same commit. pstack's workflows call them. |
 | `pstack/docs/harness/antigravity.md` | The Antigravity adapter. Skills that use Cursor names point to it. |
-| `scripts/generate-pstack-harness-trees.mjs` | Writes `harness/pstack/antigravity/` from `pstack/`. `--check` fails when the tree is out of date. |
+| `scripts/generate-pstack-harness-trees.mjs` | Writes `harness/pstack/antigravity/` from `pstack/` and `cursor-team-kit/`. `--check` fails when the tree is out of date. |
 | `scripts/check-pstack-docs.mjs` | Checks the pstack README and guide against the skills. |
 | `harness/pstack/antigravity/` | The generated plugin that Antigravity installs. Do not edit it by hand. |
 

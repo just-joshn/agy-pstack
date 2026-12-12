@@ -5,6 +5,7 @@ on:
     paths:
       - "**/plugin.json"
       - "pstack/**"
+      - "cursor-team-kit/**"
       - "harness/**"
       - "scripts/**"
       - ".github/workflows/validate-plugins.yml"

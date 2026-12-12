@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PSTACK = join(ROOT, "pstack");
 const SKILLS = join(PSTACK, "skills");
+const TEAM_KIT = join(ROOT, "cursor-team-kit");
 const OUT = join(ROOT, "harness", "pstack");
 const TREE = "antigravity";
 const ADAPTER = "docs/harness/antigravity.md";
@@ -17,7 +18,7 @@ const GITHUB = "https://github.com/just-joshn/agy-pstack";
 const LINK = /\]\(([^)\s]+)\)/g;
 const README = `# pstack harness tree
 
-This folder is generated from \`pstack/skills\`, \`pstack/agents\`, \`pstack/${GUIDE}\`, \`pstack/${ADAPTER}\`, \`pstack/README.md\`, \`pstack/LICENSE\`, and \`pstack/plugin.json\`. Do not edit it by hand.
+This folder is generated from \`pstack/skills\`, \`pstack/agents\`, \`pstack/${GUIDE}\`, \`pstack/${ADAPTER}\`, \`pstack/README.md\`, \`pstack/LICENSE\`, \`pstack/plugin.json\`, and \`cursor-team-kit/\`. Do not edit it by hand.
 
 Antigravity installs \`${TREE}/\`. The tree leaves out the rest of \`pstack/\`, such as \`pstack/automations\` and \`pstack/assets\`. A relative link to a pstack file that the tree leaves out points at that file on GitHub \`main\` instead.
 
@@ -46,6 +47,7 @@ const TERMS = [
   { key: "~/.cursor/plugins/", re: /\.cursor\/plugins|\.cursor-plugin/ },
   { key: ".cursor/rules/", re: /\.cursor\/rules|always-applied rule/ },
   { key: "agent-transcripts", re: /agent-transcripts|\.cursor\/projects/ },
+  { key: "cursor-team-kit", re: /cursor-team-kit/ },
   { key: "Cursor-only features", re: /Bugbot|Cursor [Aa]utomation|cursor\.(sh|com)\/automations|[Cc]loud [Aa]gent|built-in PR tool/ },
 ];
 const ROUTE_KEY = "Run another pstack skill";
@@ -139,6 +141,9 @@ function render() {
     entry.bytes = Buffer.from(text.replace(/^(---\n[\s\S]*?)\n---/, "$1\nmainAgent: false\n---"));
   }
   files.set("LICENSE", file(join(PSTACK, "LICENSE")));
+  // pstack's workflows call deslop, control-cli, and control-ui, which Cursor installs from cursor-team-kit.
+  for (const path of walk(join(TEAM_KIT, "skills"))) files.set(relative(TEAM_KIT, path), file(path));
+  files.set("licenses/cursor-team-kit/LICENSE", file(join(TEAM_KIT, "LICENSE")));
   // With the upstream Agent Plugins $schema, a server flag decides how Antigravity loads the plugin, so declare its own.
   const manifest = { ...JSON.parse(readFileSync(join(PSTACK, "plugin.json"), "utf8")), $schema: SCHEMA };
   files.set("plugin.json", { bytes: Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`), executable: false });

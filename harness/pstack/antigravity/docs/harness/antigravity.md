@@ -10,6 +10,7 @@ pstack skills use Cursor names. In Antigravity, read this file once per session,
 | `AskQuestion` | `ask_question`. In `-p` mode it returns `User Skipped`, so ask in plain text. |
 | Open a todolist, or copy steps into the todolist tool | Use `update_steps` if the session offers it. It holds at most 12 steps, so merge the rest. Otherwise keep the list in your reply and update it at each phase. |
 | Run another pstack skill (`/name` or "the **name** skill") | `read_file` `<pstack>/skills/<name>/SKILL.md` and follow it. Antigravity loads only `setup-pstack` on its own. When you tell the user to type it, write `/pstack:<name>`. |
+| `/deslop`, `control-cli`, or `control-ui` from `cursor-team-kit` | The plugin bundles all three, so run them like another pstack skill. For `control-ui`, use Antigravity's `browser` subagent, or `/browser` in the CLI, when the repo has no browser harness of its own. |
 | `Grep`, `Glob` | `run_command` with `rg` when the session has no search tool. |
 
 ## Subagent fields
