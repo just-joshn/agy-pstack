@@ -51,7 +51,7 @@ Antigravity loads every rule in `~/.gemini/config/rules/` into each new session,
 | Cursor | Antigravity |
 | --- | --- |
 | `.cursor/skills/`, `~/.cursor/skills/` | `.agents/skills/`, `~/.gemini/config/skills/` |
-| `~/.cursor/plugins/`, `.cursor-plugin/plugin.json` | `~/.gemini/config/plugins/`, `.antigravity-plugin/plugin.json` |
+| `~/.cursor/plugins/`, `.cursor-plugin/plugin.json` | `~/.gemini/config/plugins/`, `plugin.json` at the plugin root |
 | `.cursor/rules/*.mdc`, always-applied rules | `AGENTS.md`, or `.agents/rules/<name>.md` with `trigger: always_on`. Antigravity drops a rule file with no valid `trigger`. The model rule is the exception. See Models. |
 | `https://github.com/cursor/plugins/blob/main/pstack/<path>` | `<pstack>/<path>` when that file exists. The plugin ships the skills, `docs/guide/`, and `README.md`. Read the local copy and never fetch it. Give the user the URL when they need a link. |
 | Transcripts in `~/.cursor/projects/<slug>/agent-transcripts/` | Antigravity stores each conversation as binary steps in `~/.gemini/antigravity-cli/conversations/<id>.db`, so there is no transcript to read. Skip a step that needs one, as in Cursor-only features. |

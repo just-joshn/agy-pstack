@@ -7,12 +7,11 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PSTACK = join(ROOT, "pstack");
 const SKILLS = join(PSTACK, "skills");
-// Outside pstack/ so Cursor, which copies the whole plugin folder, does not install this tree too.
 const OUT = join(ROOT, "harness", "pstack");
 const TREE = "antigravity";
 const ADAPTER = "docs/harness/antigravity.md";
 const GUIDE = "docs/guide";
-const MANIFESTS = ["plugin.json", ".antigravity-plugin/plugin.json"];
+const SCHEMA = "https://antigravity.google/schemas/v1/plugin.json";
 const COMMAND = "node scripts/generate-pstack-harness-trees.mjs";
 const GITHUB = "https://github.com/just-joshn/agy-pstack";
 const LINK = /\]\(([^)\s]+)\)/g;
@@ -20,7 +19,7 @@ const README = `# pstack harness tree
 
 This folder is generated from \`pstack/skills\`, \`pstack/agents\`, \`pstack/${GUIDE}\`, \`pstack/${ADAPTER}\`, \`pstack/README.md\`, \`pstack/LICENSE\`, and \`pstack/plugin.json\`. Do not edit it by hand.
 
-Cursor uses \`pstack/\` directly, and Antigravity installs \`${TREE}/\`. The tree leaves out the rest of \`pstack/\`, such as \`pstack/automations\` and \`pstack/assets\`. A relative link to a pstack file that the tree leaves out points at that file on GitHub \`main\` instead.
+Antigravity installs \`${TREE}/\`. The tree leaves out the rest of \`pstack/\`, such as \`pstack/automations\` and \`pstack/assets\`. A relative link to a pstack file that the tree leaves out points at that file on GitHub \`main\` instead.
 
 After editing those sources, run \`${COMMAND}\` from the repository root and commit the result.
 `;
@@ -140,7 +139,9 @@ function render() {
     entry.bytes = Buffer.from(text.replace(/^(---\n[\s\S]*?)\n---/, "$1\nmainAgent: false\n---"));
   }
   files.set("LICENSE", file(join(PSTACK, "LICENSE")));
-  for (const manifest of MANIFESTS) files.set(manifest, file(join(PSTACK, "plugin.json")));
+  // With the upstream Agent Plugins $schema, a server flag decides how Antigravity loads the plugin, so declare its own.
+  const manifest = { ...JSON.parse(readFileSync(join(PSTACK, "plugin.json"), "utf8")), $schema: SCHEMA };
+  files.set("plugin.json", { bytes: Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`), executable: false });
   for (const [path, entry] of files) {
     if (!path.endsWith(".md")) continue;
     const text = entry.bytes.toString("utf8").replace(LINK, (link, href) => {

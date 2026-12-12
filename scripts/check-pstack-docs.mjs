@@ -13,8 +13,8 @@ const PSTACK = join(ROOT, "pstack");
 const GUIDE = "docs/guide";
 const SETUP = join(PSTACK, "skills", "setup-pstack", "SKILL.md");
 
-// Commands that ship with Cursor, Claude Code, or Antigravity, not in this repository. Nothing here can verify them, so
-// add a name only after a public Cursor, Claude Code, or Antigravity doc shows it.
+// Commands that ship with Cursor or Claude Code, not in this repository. Nothing here can verify them, so add a name
+// only after a public Cursor or Claude Code doc shows it.
 const EXTERNAL = new Set(["add-plugin", "autopilot", "create-skill", "in-cloud", "loop", "plugin"]);
 const RENAMED = new Map([["babysit", "autopilot"]]);
 
