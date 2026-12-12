@@ -1,25 +1,23 @@
 # agy-pstack
 
-This is the Google Antigravity port of Lauren Tan’s pstack. Install [`harness/pstack/antigravity`](harness/pstack/antigravity) with Antigravity CLI:
+pstack for Google Antigravity. It is built the same way as the Claude Code version of pstack in [cursor/plugins](https://github.com/cursor/plugins), with Antigravity in place of Claude Code.
+
+## Install
 
 ```sh
-agy plugin install "$PWD/harness/pstack/antigravity"
+agy plugin install https://github.com/just-joshn/agy-pstack/tree/main/harness/pstack/antigravity
 ```
 
-Start a new conversation and use `/pstack:poteto-mode` with a goal and a checkable finish condition. Use `/pstack:poteto-help` to find a workflow.
+Start a new conversation and run `/pstack:poteto-help` or `/pstack:poteto-mode`.
 
-agy-pstack has its own release version in `VERSION`. The [changelog](CHANGELOG.md) lists the upstream pstack version bundled in each release.
+## Layout
 
-## Rebuild
+| Path | What it is |
+| --- | --- |
+| `pstack/` | pstack, copied from cursor/plugins at `c6a1d764ee9eb0308ee099e17c04e566c76128b9`, plus the Antigravity install lines in its README, guide page 1, and `poteto-help`. |
+| `pstack/docs/harness/antigravity.md` | The Antigravity adapter. Skills that use Cursor names point to it. |
+| `scripts/generate-pstack-harness-trees.mjs` | Writes `harness/pstack/antigravity/` from `pstack/`. `--check` fails when the tree is out of date. |
+| `scripts/check-pstack-docs.mjs` | Checks the pstack README and guide against the skills. |
+| `harness/pstack/antigravity/` | The generated plugin that Antigravity installs. Do not edit it by hand. |
 
-Use Node.js 22.18 or later and Git. The build fetches the exact commit in [`upstream.lock`](upstream.lock) and reads its Git objects. It needs no npm install or upstream checkout.
-
-```sh
-node scripts/build.ts .scratch/rebuild
-node scripts/verify.ts harness/pstack/antigravity .scratch/rebuild
-agy plugin validate --strict .scratch/rebuild
-```
-
-To build offline, pass `--upstream /path/to/cursor/plugins` with the same commit already present. The output directory must be new. Edit the [Antigravity adaptor](src/antigravity.md) or the agent definitions in [`src/agents/`](src/agents) at their source paths. When updating `upstream.lock`, review the Antigravity agent definitions against any upstream agent changes. Validate a clean build before replacing the generated tree.
-
-The [contract](CONTRACT.md) lists the upstream behaviors and how they map to Antigravity. The [verification record](VERIFICATION.md) gives the exact commands and observed results.
+After you change `pstack/`, run `node scripts/generate-pstack-harness-trees.mjs` and commit the result. CI fails while the generated tree is out of date.

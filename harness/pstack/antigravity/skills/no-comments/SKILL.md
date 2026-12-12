@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # No comments
 
-In Antigravity, read [the Antigravity adaptor](../../docs/harness/antigravity.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Antigravity.
+In Antigravity, read [the Antigravity adapter](../../docs/harness/antigravity.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Antigravity.
 
 Spawn Comment Sicko. Act on accepted findings.
 
