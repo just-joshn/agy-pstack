@@ -4,13 +4,13 @@ Target: Antigravity CLI `1.5.29` on macOS. The CLI updated during initial reconn
 
 ## agy-pstack 0.1.0
 
-Both clean `0.1.0` builds and the isolated install matched across 631 paths, bytes, and executable bits. Strict validation and the hosted manifest schema passed. The CLI listed `pstack` `0.1.0` with 60 skills and three agents. The installed `docs/harness/antigravity.md` matches the [repository source](docs/harness/antigravity.md) byte for byte. The package digest is `3bdf46ed1e65304676d2253954d9ef25112c678f482bb0c8e6826caeab40eecc`. See the [release commands and output](evidence/release-0.1.0.txt).
+The tracked `harness/pstack/antigravity` tree, both clean `0.1.0` builds, and the isolated install matched across 631 paths, bytes, and executable bits. Strict validation and the hosted manifest schema passed. The CLI listed `pstack` `0.1.0` with 60 skills and three agents. The installed `docs/harness/antigravity.md` matches the [repository source](docs/harness/antigravity.md) byte for byte. The package digest is `3bdf46ed1e65304676d2253954d9ef25112c678f482bb0c8e6826caeab40eecc`. See the [release commands and output](evidence/release-0.1.0.txt).
 
 The live sessions below used a pre-release build whose manifest reported `0.15.51`, the version of the pinned upstream source. The release changed package metadata, documentation, and where the Claude Code links point. The agent definitions were unchanged.
 
 ## Upstream and package
 
-These commands were first run against the pre-release build. Running them from the current clean-room root builds the agy-pstack release version in `VERSION`.
+Run these commands from the repository root to check the pinned upstream source and the tracked Antigravity tree.
 
 ```sh
 export AGY_CLI_DISABLE_AUTO_UPDATE=true
@@ -22,21 +22,23 @@ git -C upstream checkout --detach FETCH_HEAD
 (cd upstream && node scripts/generate-pstack-harness-trees.mjs --check)
 (cd upstream && node scripts/check-pstack-docs.mjs)
 
-python3 scripts/build.py --upstream upstream dist/pstack
 mkdir -p .scratch
-(umask 077; python3 scripts/build.py .scratch/rebuild-pstack)
-agy plugin validate --strict "$PWD/dist/pstack"
+python3 scripts/build.py --upstream upstream .scratch/harness-build-local
+(umask 077; python3 scripts/build.py .scratch/harness-build-remote)
+agy plugin validate --strict "$PWD/harness/pstack/antigravity"
 curl -fsSL https://antigravity.google/schemas/v1/plugin.json -o .scratch/plugin.schema.json
 npx --yes ajv-cli@5 validate --spec=draft2020 --strict=false \
-  -s .scratch/plugin.schema.json -d dist/pstack/plugin.json
+  -s .scratch/plugin.schema.json -d harness/pstack/antigravity/plugin.json
 
 test_home=$(mktemp -d "$PWD/.scratch/install-v1529.XXXXXX")
 HOME="$test_home" agy plugin list --json > .scratch/pre-install-v1529.json
-HOME="$test_home" agy plugin install "$PWD/dist/pstack"
+HOME="$test_home" agy plugin install "$PWD/harness/pstack/antigravity"
 HOME="$test_home" agy plugin list --json > .scratch/installed-v1529.json
 python3 scripts/verify.py --plugin-list .scratch/installed-v1529.json \
-  dist/pstack .scratch/rebuild-pstack
+  harness/pstack/antigravity .scratch/harness-build-local .scratch/harness-build-remote
 ```
+
+These are the original pre-release results. That build used `dist/pstack` before the package moved under `harness/`.
 
 | Check | Result |
 | --- | --- |
