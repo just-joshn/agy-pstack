@@ -17,7 +17,7 @@ Start a new conversation and run `/pstack:poteto-help` or `/pstack:poteto-mode`.
 | `pstack/`, `cursor-team-kit/` | Unedited copies of those two folders of cursor/plugins, at the commit in `scripts/upstream.json`. |
 | `pstack/docs/harness/antigravity.md` | The Antigravity adapter, next to upstream's Claude Code adapter. It is the one file in `pstack/` that this repository writes. |
 | `scripts/sync-upstream.mjs` | Replaces `pstack/` and `cursor-team-kit/` with a cursor/plugins commit and regenerates the plugin. `--check` fails if either folder was edited by hand. |
-| `scripts/generate-pstack-harness-trees.mjs` | Writes `harness/pstack/antigravity/` from the two folders and the adapter. It adds the Antigravity install notes and bundles `deslop`, `control-cli`, and `control-ui`. `--check` fails when the tree is out of date. |
+| `scripts/generate-pstack-harness-trees.mjs` | Writes `harness/pstack/antigravity/` from the two folders and the adapter. It adds the Antigravity install notes and bundles `deslop`, `control-cli`, `control-ui`, and `verify-this`. `--check` fails when the tree is out of date. |
 | `scripts/check-pstack-docs.mjs` | Upstream's check of the pstack README and guide against the skills. |
 | `harness/pstack/antigravity/` | The generated plugin that Antigravity installs. Do not edit it by hand. |
 

@@ -8,8 +8,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PSTACK = join(ROOT, "pstack");
 const SKILLS = join(PSTACK, "skills");
 const TEAM_KIT = join(ROOT, "cursor-team-kit");
-// pstack's workflows call these, which Cursor installs from cursor-team-kit.
-const TEAM_KIT_SKILLS = ["control-cli", "control-ui", "deslop"];
+// pstack's workflows call the first three, which Cursor installs from cursor-team-kit. control-ui names verify-this.
+const TEAM_KIT_SKILLS = ["control-cli", "control-ui", "deslop", "verify-this"];
 const OUT = join(ROOT, "harness", "pstack");
 const TREE = "antigravity";
 const ADAPTER = "docs/harness/antigravity.md";
@@ -35,7 +35,7 @@ ${INSTALL}
 
 antigravity has no update command for a plugin installed from github, so pstack stays on the version you installed. to update, run the same \`agy plugin install\` command again. it replaces the installed copy.
 
-antigravity prefixes plugin skills, so \`/poteto-mode\` is \`/pstack:poteto-mode\`. the [antigravity adapter](./${ADAPTER}) maps every other cursor name. in antigravity, \`/pstack:setup-pstack\` writes your model choices to \`~/.gemini/config/rules/pstack-models.md\`, and a step that needs a cursor-only feature, such as bugbot or automations, is skipped with a one-line note. the antigravity plugin also bundles \`deslop\`, \`control-cli\`, and \`control-ui\` from \`cursor-team-kit\`, so you don't install anything else.
+antigravity prefixes plugin skills, so \`/poteto-mode\` is \`/pstack:poteto-mode\`. the [antigravity adapter](./${ADAPTER}) maps every other cursor name. in antigravity, \`/pstack:setup-pstack\` writes your model choices to \`~/.gemini/config/rules/pstack-models.md\`, and a step that needs a cursor-only feature, such as bugbot or automations, is skipped with a one-line note. the antigravity plugin also bundles \`deslop\`, \`control-cli\`, \`control-ui\`, and \`verify-this\` from \`cursor-team-kit\`, so you don't install anything else.
 
 antigravity installs a generated copy of pstack, including this readme and the guide, from [\`harness/pstack/antigravity/\`](https://github.com/just-joshn/agy-pstack/tree/main/harness/pstack/antigravity) in [agy-pstack](https://github.com/just-joshn/agy-pstack). to change the antigravity copy, edit that repository's \`pstack/${ADAPTER}\` or generator, run \`${COMMAND}\` from its root, and commit the result. ci fails while the generated copy is out of date.
 `,
