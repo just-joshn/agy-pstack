@@ -45,8 +45,6 @@ If cost is the worry, say where the tokens go and how to spend fewer. pstack spe
 
 pstack is built for Cursor, and it also installs in Claude Code with `/plugin marketplace add cursor/plugins`, then `/plugin install pstack@cursor-plugins`. There, each command takes a `pstack:` prefix, such as `/pstack:poteto-mode`. The [Claude Code adapter](../../docs/harness/claude-code.md) maps the Cursor names, and a step that needs a Cursor-only feature, such as Bugbot or Automations, is skipped with a one-line note.
 
-It also installs in Antigravity with `agy plugin install https://github.com/just-joshn/agy-pstack/tree/main/harness/pstack/antigravity`. Commands take the same `pstack:` prefix there. The [Antigravity adapter](../../docs/harness/antigravity.md) maps the Cursor names, and a step that needs a Cursor-only feature is skipped with the same one-line note.
-
 Other tools can read the skills, because they use the Agent Skills format. But most workflow skills, including `/poteto-mode`, `/how`, and `/teach`, spawn Cursor subagents, some with per-role models, and Custom Modes and `/loop` are Cursor features, so those parts may not work there.
 
 ## Start a task with `/poteto-mode`

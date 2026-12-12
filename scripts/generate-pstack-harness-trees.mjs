@@ -8,19 +8,62 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PSTACK = join(ROOT, "pstack");
 const SKILLS = join(PSTACK, "skills");
 const TEAM_KIT = join(ROOT, "cursor-team-kit");
+// pstack's workflows call these, which Cursor installs from cursor-team-kit.
+const TEAM_KIT_SKILLS = ["control-cli", "control-ui", "deslop"];
 const OUT = join(ROOT, "harness", "pstack");
 const TREE = "antigravity";
 const ADAPTER = "docs/harness/antigravity.md";
+const ADAPTER_SOURCE = join(ROOT, "scripts", "antigravity.md");
 const GUIDE = "docs/guide";
 const SCHEMA = "https://antigravity.google/schemas/v1/plugin.json";
 const COMMAND = "node scripts/generate-pstack-harness-trees.mjs";
-const GITHUB = "https://github.com/just-joshn/agy-pstack";
+const { repository: GITHUB, commit: COMMIT } = JSON.parse(readFileSync(join(ROOT, "scripts", "upstream.json"), "utf8"));
 const LINK = /\]\(([^)\s]+)\)/g;
+const INSTALL = "agy plugin install https://github.com/just-joshn/agy-pstack/tree/main/harness/pstack/antigravity";
+// Antigravity's install notes go right after the Claude Code ones in these upstream passages.
+const HOST_TEXT = [
+  {
+    path: "README.md",
+    after: /^claude code installs a generated copy[^\n]*\n\n/m,
+    text: `in antigravity:
+
+\`\`\`bash
+${INSTALL}
+\`\`\`
+
+antigravity has no update command for a plugin installed from github, so pstack stays on the version you installed. to update, run the same \`agy plugin install\` command again. it replaces the installed copy.
+
+antigravity prefixes plugin skills, so \`/poteto-mode\` is \`/pstack:poteto-mode\`. the [antigravity adapter](./${ADAPTER}) maps every other cursor name. in antigravity, \`/pstack:setup-pstack\` writes your model choices to \`~/.gemini/config/rules/pstack-models.md\`, and a step that needs a cursor-only feature, such as bugbot or automations, is skipped with a one-line note. the antigravity plugin also bundles \`deslop\`, \`control-cli\`, and \`control-ui\` from \`cursor-team-kit\`, so you don't install anything else.
+
+antigravity installs a generated copy of pstack, including this readme and the guide, from [\`harness/pstack/antigravity/\`](https://github.com/just-joshn/agy-pstack/tree/main/harness/pstack/antigravity) in agy-pstack. the same generator command writes it.
+
+`,
+  },
+  {
+    path: `${GUIDE}/01-setup.md`,
+    after: /^In Claude Code, run [^\n]*\n\n/m,
+    text: `In Antigravity, run \`${INSTALL}\`. Antigravity prefixes plugin skills, so each command in this guide takes a \`pstack:\` prefix there too, and \`/pstack:setup-pstack\` writes its model rule to \`~/.gemini/config/rules/pstack-models.md\`. The [Antigravity adapter](../harness/antigravity.md) covers the other differences.\n\n`,
+  },
+  {
+    path: "skills/poteto-help/SKILL.md",
+    after: /^pstack is built for Cursor, and it also installs in Claude Code [^\n]*\n\n/m,
+    text: `It also installs in Antigravity with \`${INSTALL}\`. Commands take the same \`pstack:\` prefix there. The [Antigravity adapter](../../${ADAPTER}) maps the Cursor names, and a step that needs a Cursor-only feature is skipped with the same one-line note.\n\n`,
+  },
+];
+
+function hostText(path, text) {
+  for (const passage of HOST_TEXT.filter((passage) => passage.path === path)) {
+    if (text.match(new RegExp(passage.after.source, "gm"))?.length !== 1)
+      throw new Error(`${path}: expected one Claude Code passage matching ${passage.after}`);
+    text = text.replace(passage.after, (match) => match + passage.text);
+  }
+  return text;
+}
 const README = `# pstack harness tree
 
-This folder is generated from \`pstack/skills\`, \`pstack/agents\`, \`pstack/${GUIDE}\`, \`pstack/${ADAPTER}\`, \`pstack/README.md\`, \`pstack/LICENSE\`, \`pstack/plugin.json\`, and \`cursor-team-kit/\`. Do not edit it by hand.
+This folder is generated from \`pstack/\` and \`cursor-team-kit/\`, copies of those folders of [cursor/plugins@${COMMIT.slice(0, 7)}](${GITHUB}/tree/${COMMIT}), and from \`scripts/antigravity.md\`. Do not edit it by hand.
 
-Antigravity installs \`${TREE}/\`. The tree leaves out the rest of \`pstack/\`, such as \`pstack/automations\` and \`pstack/assets\`. A relative link to a pstack file that the tree leaves out points at that file on GitHub \`main\` instead.
+Antigravity installs \`${TREE}/\`. The tree leaves out the rest of \`pstack/\`, such as \`pstack/automations\` and \`pstack/assets\`. A relative link to a pstack file that the tree leaves out points at that file in cursor/plugins at that commit instead.
 
 After editing those sources, run \`${COMMAND}\` from the repository root and commit the result.
 `;
@@ -97,7 +140,7 @@ for (const [skill, { usesCursorNames, wrap }] of classes) {
   if (name !== skill) problems.push(`skills/${skill}/SKILL.md has name ${JSON.stringify(name ?? "")}, not its folder name ${skill}`);
   if (!SKILL_NAME.test(skill) || skill.length > 64) problems.push(`skills/${skill} is not lowercase words joined by hyphens, at most 64 characters`);
 }
-const adapter = readFileSync(join(PSTACK, ADAPTER), "utf8");
+const adapter = readFileSync(ADAPTER_SOURCE, "utf8");
 for (const [key, using] of users) {
   if (!adapter.includes(key)) problems.push(`Antigravity adapter has no row for ${key}, used by ${using.join(", ")}`);
 }
@@ -122,10 +165,12 @@ function render() {
     ...walk(SKILLS),
     ...walk(join(PSTACK, "agents")),
     ...walk(join(PSTACK, GUIDE)),
-    join(PSTACK, ADAPTER),
     join(PSTACK, "README.md"),
   ];
   const files = new Map(copies.map((path) => [relative(PSTACK, path), file(path)]));
+  files.set(ADAPTER, file(ADAPTER_SOURCE));
+  for (const { path } of HOST_TEXT)
+    files.get(path).bytes = Buffer.from(hostText(path, files.get(path).bytes.toString("utf8")));
   const line =
     `In Antigravity, read [the Antigravity adapter](../../${ADAPTER}) once per session before you follow this skill. ` +
     "It maps the Cursor names in pstack skills to Antigravity.";
@@ -141,8 +186,8 @@ function render() {
     entry.bytes = Buffer.from(text.replace(/^(---\n[\s\S]*?)\n---/, "$1\nmainAgent: false\n---"));
   }
   files.set("LICENSE", file(join(PSTACK, "LICENSE")));
-  // pstack's workflows call deslop, control-cli, and control-ui, which Cursor installs from cursor-team-kit.
-  for (const path of walk(join(TEAM_KIT, "skills"))) files.set(relative(TEAM_KIT, path), file(path));
+  for (const skill of TEAM_KIT_SKILLS)
+    for (const path of walk(join(TEAM_KIT, "skills", skill))) files.set(relative(TEAM_KIT, path), file(path));
   files.set("licenses/cursor-team-kit/LICENSE", file(join(TEAM_KIT, "LICENSE")));
   // With the upstream Agent Plugins $schema, a server flag decides how Antigravity loads the plugin, so declare its own.
   const manifest = { ...JSON.parse(readFileSync(join(PSTACK, "plugin.json"), "utf8")), $schema: SCHEMA };
@@ -153,7 +198,7 @@ function render() {
       const target = resolve(path, href);
       if (!target || target.split("/")[0] === ".." || has(files, target)) return link;
       const kind = statSync(join(PSTACK, target)).isDirectory() ? "tree" : "blob";
-      return `](${GITHUB}/${kind}/main/pstack/${target}${href.slice(href.search(/[#?]|$/))})`;
+      return `](${GITHUB}/${kind}/${COMMIT}/pstack/${target}${href.slice(href.search(/[#?]|$/))})`;
     });
     entry.bytes = Buffer.from(text);
   }

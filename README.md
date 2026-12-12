@@ -14,11 +14,17 @@ Start a new conversation and run `/pstack:poteto-help` or `/pstack:poteto-mode`.
 
 | Path | What it is |
 | --- | --- |
-| `pstack/` | pstack, copied from cursor/plugins at `c6a1d764ee9eb0308ee099e17c04e566c76128b9`, plus the Antigravity install lines in its README, guide page 1, and `poteto-help`. |
-| `cursor-team-kit/` | The `deslop`, `control-cli`, and `control-ui` skills and their license, copied from cursor/plugins at the same commit. pstack's workflows call them. |
-| `pstack/docs/harness/antigravity.md` | The Antigravity adapter. Skills that use Cursor names point to it. |
-| `scripts/generate-pstack-harness-trees.mjs` | Writes `harness/pstack/antigravity/` from `pstack/` and `cursor-team-kit/`. `--check` fails when the tree is out of date. |
-| `scripts/check-pstack-docs.mjs` | Checks the pstack README and guide against the skills. |
+| `pstack/`, `cursor-team-kit/` | Unedited copies of those two folders of cursor/plugins, at the commit in `scripts/upstream.json`. |
+| `scripts/antigravity.md` | The Antigravity adapter. The plugin ships it as `docs/harness/antigravity.md`. |
+| `scripts/sync-upstream.mjs` | Replaces `pstack/` and `cursor-team-kit/` with a cursor/plugins commit and regenerates the plugin. `--check` fails if either folder was edited by hand. |
+| `scripts/generate-pstack-harness-trees.mjs` | Writes `harness/pstack/antigravity/` from the two folders and the adapter. It adds the Antigravity install notes and bundles `deslop`, `control-cli`, and `control-ui`. `--check` fails when the tree is out of date. |
+| `scripts/check-pstack-docs.mjs` | Upstream's check of the pstack README and guide against the skills. |
 | `harness/pstack/antigravity/` | The generated plugin that Antigravity installs. Do not edit it by hand. |
 
-After you change `pstack/`, run `node scripts/generate-pstack-harness-trees.mjs` and commit the result. CI fails while the generated tree is out of date.
+## Update pstack
+
+```sh
+node scripts/sync-upstream.mjs main
+```
+
+Pass `main` or a full commit SHA. Commit the two folders, `scripts/upstream.json`, and the regenerated plugin together. For an Antigravity change, edit `scripts/` and run `node scripts/generate-pstack-harness-trees.mjs`. CI runs both scripts with `--check`.

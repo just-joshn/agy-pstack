@@ -31,18 +31,6 @@ claude code prefixes plugin commands and agents, so `/poteto-mode` is `/pstack:p
 
 claude code installs a generated copy of pstack, including this readme and the guide, from [`harness/pstack/`](https://github.com/cursor/plugins/tree/main/harness/pstack) at the repository root. after you change pstack, run `node scripts/generate-pstack-harness-trees.mjs` from the repository root and commit the result. ci fails while the generated copy is out of date.
 
-in antigravity:
-
-```bash
-agy plugin install https://github.com/just-joshn/agy-pstack/tree/main/harness/pstack/antigravity
-```
-
-antigravity has no update command for a plugin installed from github, so pstack stays on the version you installed. to update, run the same `agy plugin install` command again. it replaces the installed copy.
-
-antigravity prefixes plugin skills, so `/poteto-mode` is `/pstack:poteto-mode`. the [antigravity adapter](./docs/harness/antigravity.md) maps every other cursor name. in antigravity, `/pstack:setup-pstack` writes your model choices to `~/.gemini/config/rules/pstack-models.md`, and a step that needs a cursor-only feature, such as bugbot or automations, is skipped with a one-line note. the antigravity plugin also bundles `deslop`, `control-cli`, and `control-ui` from `cursor-team-kit`, so you don't install anything else.
-
-antigravity installs a generated copy of pstack, including this readme and the guide, from [`harness/pstack/antigravity/`](https://github.com/just-joshn/agy-pstack/tree/main/harness/pstack/antigravity) in agy-pstack. the same generator command writes it.
-
 ## get started
 
 two steps:
