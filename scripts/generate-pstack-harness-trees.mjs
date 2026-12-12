@@ -1,12 +1,29 @@
 #!/usr/bin/env node
 
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+// Builds the Antigravity tree from cursor/plugins' pstack/ at the commit in scripts/upstream.json.
+//   node scripts/generate-pstack-harness-trees.mjs                  write harness/pstack/
+//   node scripts/generate-pstack-harness-trees.mjs --check          fail if harness/pstack/ is out of date
+//   node scripts/generate-pstack-harness-trees.mjs --update <ref>   pin a cursor/plugins branch or full commit SHA, then write
+
+import { execFileSync } from "node:child_process";
+import {
+  chmodSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const PSTACK = join(ROOT, "pstack");
-const SKILLS = join(PSTACK, "skills");
+const SOURCE_FILE = join(ROOT, "scripts", "upstream.json");
 // Skills copied once from cursor-team-kit, which is no longer maintained. They live only in the generated tree, which
 // keeps them as they are. pstack's workflows call the first three, and control-ui names verify-this.
 const TEAM_KIT_SKILLS = ["control-cli", "control-ui", "deslop", "verify-this"];
@@ -18,7 +35,30 @@ const GUIDE = "docs/guide";
 const SKILL_FIELDS = new Set(["name", "description", "disable-model-invocation", "license", "compatibility"]);
 const SCHEMA = "https://antigravity.google/schemas/v1/plugin.json";
 const COMMAND = "node scripts/generate-pstack-harness-trees.mjs";
-const { repository: GITHUB, commit: COMMIT } = JSON.parse(readFileSync(join(ROOT, "scripts", "upstream.json"), "utf8"));
+
+// Upstream's pstack/ at the pinned commit, in a temporary clone that only downloads the files under pstack/.
+const UPSTREAM = mkdtempSync(join(tmpdir(), "pstack-upstream-"));
+process.on("exit", () => rmSync(UPSTREAM, { recursive: true, force: true }));
+const git = (...args) => execFileSync("git", ["-C", UPSTREAM, ...args], { encoding: "utf8" }).trim();
+const source = JSON.parse(readFileSync(SOURCE_FILE, "utf8"));
+const update = process.argv.includes("--update") ? process.argv[process.argv.indexOf("--update") + 1] : undefined;
+if (update !== undefined && (!update || update.startsWith("-") || /^[0-9a-f]{7,39}$/.test(update))) {
+  console.log("FAIL --update takes a cursor/plugins branch, such as main, or a full 40-character commit SHA");
+  process.exit(1);
+}
+git("init", "-q");
+git("fetch", "-q", "--depth=1", "--filter=blob:none", `${source.repository}.git`, update ?? source.commit);
+git("sparse-checkout", "set", "--no-cone", "/pstack/");
+git("-c", "advice.detachedHead=false", "checkout", "-q", "FETCH_HEAD");
+if (update !== undefined) {
+  source.commit = git("rev-parse", "FETCH_HEAD");
+  writeFileSync(SOURCE_FILE, `${JSON.stringify(source, null, 2)}\n`);
+}
+const { repository: GITHUB, commit: COMMIT } = source;
+const PSTACK = join(UPSTREAM, "pstack");
+const SKILLS = join(PSTACK, "skills");
+// The adapter is maintained in the generated tree. It goes where upstream keeps its Claude Code adapter.
+copyFileSync(join(OUT, TREE, ADAPTER), join(PSTACK, ADAPTER));
 const LINK = /\]\(([^)\s]+)\)/g;
 const INSTALL = "agy plugin install https://github.com/just-joshn/agy-pstack/tree/main/harness/pstack/antigravity";
 // Upstream writes Claude Code's install and setup notes into these shared passages. The Antigravity tree carries
@@ -37,7 +77,7 @@ antigravity has no update command for a plugin installed from github, so pstack 
 
 antigravity prefixes plugin skills, so \`/poteto-mode\` is \`/pstack:poteto-mode\`. the [antigravity adapter](./${ADAPTER}) maps every other cursor name. in antigravity, \`/pstack:setup-pstack\` writes your model choices to \`~/.gemini/config/rules/pstack-models.md\`, and a step that needs a cursor-only feature, such as bugbot or automations, is skipped with a one-line note. the antigravity plugin also bundles \`deslop\`, \`control-cli\`, \`control-ui\`, and \`verify-this\` from \`cursor-team-kit\`, so you don't install anything else.
 
-antigravity installs a generated copy of pstack, including this readme and the guide, from [\`harness/pstack/antigravity/\`](https://github.com/just-joshn/agy-pstack/tree/main/harness/pstack/antigravity) in [agy-pstack](https://github.com/just-joshn/agy-pstack). to change the antigravity copy, edit that repository's \`pstack/${ADAPTER}\` or generator, run \`${COMMAND}\` from its root, and commit the result. ci fails while the generated copy is out of date.
+antigravity installs a generated copy of pstack, including this readme and the guide, from [\`harness/pstack/antigravity/\`](https://github.com/just-joshn/agy-pstack/tree/main/harness/pstack/antigravity) in [agy-pstack](https://github.com/just-joshn/agy-pstack). to change the antigravity copy, edit that repository's \`harness/pstack/${TREE}/${ADAPTER}\` or generator, run \`${COMMAND}\` from its root, and commit the result. ci fails while the generated copy is out of date.
 `,
   },
   {
@@ -62,11 +102,11 @@ function hostText(path, text) {
 }
 const README = `# pstack harness tree
 
-This folder is generated from \`pstack/\`, a copy of that folder of [cursor/plugins@${COMMIT.slice(0, 7)}](${GITHUB}/tree/${COMMIT}), plus this repository's \`pstack/${ADAPTER}\`. Do not edit it by hand, except for the ${TEAM_KIT_SKILLS.map((skill) => `\`${TREE}/skills/${skill}\``).join(", ")} skills, which were copied once from cursor-team-kit and are maintained here.
+This folder is generated from \`pstack/\` in [cursor/plugins@${COMMIT.slice(0, 7)}](${GITHUB}/tree/${COMMIT}/pstack), the commit in \`scripts/upstream.json\`. Do not edit it by hand, except for \`${TREE}/${ADAPTER}\` and the ${TEAM_KIT_SKILLS.map((skill) => `\`${TREE}/skills/${skill}\``).join(", ")} skills, which are maintained here. The skills were copied once from cursor-team-kit.
 
 Antigravity installs \`${TREE}/\`. The tree leaves out the rest of \`pstack/\`, such as \`pstack/automations\` and \`pstack/assets\`. A relative link to a pstack file that the tree leaves out points at that file in cursor/plugins at that commit instead.
 
-After editing those sources, run \`${COMMAND}\` from the repository root and commit the result.
+After editing them, run \`${COMMAND}\` from the repository root and commit the result. To move to a newer pstack, run \`${COMMAND} --update main\`.
 `;
 
 const TERMS = [

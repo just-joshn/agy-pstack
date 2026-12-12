@@ -4,7 +4,6 @@ on:
   pull_request:
     paths:
       - "**/plugin.json"
-      - "pstack/**"
       - "harness/**"
       - "scripts/**"
       - ".github/workflows/validate-plugins.yml"
@@ -22,11 +21,8 @@ jobs:
       - name: Install dependencies
         run: npm install --no-save fast-check@4.5.3
 
-      - name: Check pstack/ against scripts/upstream.json
-        run: node scripts/sync-upstream.mjs --check
-
       - name: Check generated pstack harness trees
         run: node scripts/generate-pstack-harness-trees.mjs --check
 
       - name: Test pstack skill scripts
-        run: node --disable-warning=ExperimentalWarning --test pstack/skills/*/scripts/test/*.test.ts
+        run: node --disable-warning=ExperimentalWarning --test harness/pstack/antigravity/skills/*/scripts/test/*.test.ts
