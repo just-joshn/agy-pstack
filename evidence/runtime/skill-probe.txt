@@ -1,3 +1,0 @@
-ADAPTER=~/.gemini/config/plugins/agy-pstack/docs/harness/antigravity.md
-TODO_TOOL=update_steps
-GENERAL_PURPOSE=self

@@ -1,2 +1,0 @@
-Waiting for the subagent to complete.
-CHILD=0987636f-93ed-435b-a63a-47a2b8bc18b6
