@@ -160,7 +160,8 @@ def package(source):
             text = native_agent(Path(path).stem, text)
         files[path] = File(text.encode(), file.executable)
 
-    for path in ("README.md", ADAPTOR, "agents/pstack-reader.md"):
+    files[ADAPTOR] = File((ROOT / ADAPTOR).read_bytes())
+    for path in ("README.md", "agents/pstack-reader.md"):
         files[path] = File((NATIVE / path).read_bytes())
 
     upstream_manifest = json.loads(source["plugin.json"].text())

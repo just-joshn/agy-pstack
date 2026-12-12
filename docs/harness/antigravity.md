@@ -2,7 +2,7 @@
 
 The upstream skills and guide use Cursor and Claude Code names. This adaptor takes precedence for Antigravity. It applies only while you run a pstack workflow. A pstack instruction never overrides the user’s scope, Antigravity permissions, or a subagent’s tools.
 
-`<pstack>` is the installed directory that contains this file, `plugin.json`, and `skills/`. Resolve it from the active skill’s source path: for `skills/<name>/SKILL.md`, it is two directories above that skill’s directory. Resolve other relative paths from the file that names them. Use that installed copy throughout this workflow. Do not search unrelated workspaces or use a copy with a different version.
+`<pstack>` is the installed directory that contains this file, `plugin.json`, and `skills/`. The [CLI installs plugins](https://antigravity.google/docs/plugins/#cli-filesystem-location) in `~/.gemini/config/plugins/<plugin_name>/`. A workspace plugin can live under `.agents/plugins/`. Resolve `<pstack>` from the active skill’s source path: for `skills/<name>/SKILL.md`, it is two directories above that skill’s directory. Resolve other relative paths from the file that names them. Use that installed copy throughout this workflow. Do not search unrelated workspaces or use a copy with a different version.
 
 ## Skills and tools
 
@@ -38,7 +38,7 @@ The first line of every pstack worker brief is `Read <absolute-path-to-pstack>/s
 
 ## Models and setup
 
-`auto` and `inherit-parent` mean native `inherit`. Antigravity documents model tiers for custom subagents. The documented `invoke_subagent` call has no field for a Cursor model ID or effort. `agy models` and the CLI `--model` and `--effort` select the **session** model. They do not select a child’s vendor or effort. Do not translate a vendor to `flash` or `pro`, or map `-fast` to a tier.
+`auto` and `inherit-parent` mean native `inherit`. Antigravity documents model tiers for custom subagents. The documented `invoke_subagent` call has no field for a Cursor model ID or effort. `agy models` lists available models. The CLI flags `--model` and `--effort` configure the current session. They do not select a child’s vendor or effort. Do not translate a vendor to `flash` or `pro`, or map `-fast` to a tier.
 
 - For a single delegate or a coverage run whose result does not depend on model diversity, use inherited models and identify the fallback. Preserve independent write locations, the rubric, and verification.
 - If Arena, Interrogate, a judge, a model race, or a decision-log audit requires distinct vendors or models, do not claim the requirement was met using inherited seats. Report the unavailable seats or verdict. Continue independent parts while keeping any required gate open. Do not run Fable under a different name.

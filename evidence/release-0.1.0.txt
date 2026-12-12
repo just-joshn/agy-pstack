@@ -3,10 +3,11 @@
 +zsh:1> python3 scripts/build.py --upstream upstream dist/pstack
 Built 631 files at dist/pstack
 +zsh:1> umask 077
-+zsh:1> python3 scripts/build.py .scratch/port-0.1.0-rebuild
++zsh:1> python3 scripts/build.py .scratch/root-doc-0.1.0-rebuild
 From https://github.com/cursor/plugins
  * branch            c6a1d764ee9eb0308ee099e17c04e566c76128b9 -> FETCH_HEAD
-Built 631 files at .scratch/port-0.1.0-rebuild
+Built 631 files at .scratch/root-doc-0.1.0-rebuild
++zsh:1> cmp docs/harness/antigravity.md dist/pstack/docs/harness/antigravity.md
 +zsh:1> agy plugin validate --strict <checkout>/dist/pstack
 Validating pstack (<checkout>/dist/pstack/plugin.json)
 
@@ -15,25 +16,24 @@ Validating pstack (<checkout>/dist/pstack/plugin.json)
   skills 60 · agents 3 · rules 0 · hooks 0 · mcpServers 0 · sidecars 0
 
 ✔ Validation passed
-+zsh:1> npx --yes ajv-cli@5 validate '--spec=draft2020' '--strict=false' -s .scratch/google/plugin.schema.json -d dist/pstack/plugin.json
++zsh:1> npx --yes ajv-cli@5 validate '--spec=draft2020' '--strict=false' -s .scratch/google-current/plugin.schema.json -d dist/pstack/plugin.json
 dist/pstack/plugin.json valid
-+zsh:1> test_home=+zsh:1> mktemp -d <checkout>/.scratch/port-0.1.0-install.XXXXXX
-+zsh:1> test_home=<checkout>/.scratch/port-0.1.0-install.tI6aFe
-+zsh:1> HOME=<checkout>/.scratch/port-0.1.0-install.tI6aFe agy plugin list --json
++zsh:1> test_home=+zsh:1> mktemp -d <checkout>/.scratch/root-doc-0.1.0-install.XXXXXX
++zsh:1> test_home=<checkout>/.scratch/root-doc-0.1.0-install.yeV0BG
++zsh:1> HOME=<checkout>/.scratch/root-doc-0.1.0-install.yeV0BG agy plugin list --json
 []
-+zsh:1> HOME=<checkout>/.scratch/port-0.1.0-install.tI6aFe agy plugin install <checkout>/dist/pstack
++zsh:1> HOME=<checkout>/.scratch/root-doc-0.1.0-install.yeV0BG agy plugin install <checkout>/dist/pstack
   [ok]    pstack
           ✔ skills      : 60 installed (architect, arena, automate-me, benchmark-checklist, blast-radius, bro, correct, create-formal-verification-skill, create-verification-skill, figure-it-out, how, in-your-own-words, interrogate, ketchup, ketchup-video, maintain-formal-verification-skill, maintain-verification-skill, make-bot-ui, no-comments, no-prose, poteto-help, poteto-mode, principle-attack-the-premise, principle-boundary-discipline, principle-build-the-lever, principle-encode-lessons-in-structure, principle-exhaust-the-design-space, principle-experience-first, principle-explain-the-number, principle-fix-root-causes, principle-foundational-thinking, principle-guard-the-context-window, principle-laziness-protocol, principle-make-operations-idempotent, principle-migrate-callers-then-delete-legacy-apis, principle-minimize-reader-load, principle-model-the-domain, principle-never-block-on-the-human, principle-outcome-oriented-execution, principle-prove-it-works, principle-redesign-from-first-principles, principle-separate-before-serializing-shared-state, principle-sequence-verifiable-units, principle-subtract-before-you-add, principle-test-behavior-not-implementation, principle-type-system-discipline, recall, reflect, reframe, setup-pstack, sharpen, show-me-your-work, statechart, swarm, tdd, teach, technical-writing, typescript-best-practices, unslop, why)
           ✔ agents      : 3 installed (comment-sicko, poteto-agent, pstack-reader)
-          Installed to <checkout>/.scratch/port-0.1.0-install.tI6aFe/.gemini/config/plugins/pstack
-+zsh:1> HOME=<checkout>/.scratch/port-0.1.0-install.tI6aFe agy plugin list --json
-+zsh:1> python3 scripts/verify.py --plugin-list .scratch/port-0.1.0-installed.json dist/pstack .scratch/port-0.1.0-rebuild
-dist/pstack: 631 files, 5 executables, 348 local references, SHA-256 9695970754faae181d825e815b5f1730786257406437192483462a87649372ce
+          Installed to <checkout>/.scratch/root-doc-0.1.0-install.yeV0BG/.gemini/config/plugins/pstack
++zsh:1> HOME=<checkout>/.scratch/root-doc-0.1.0-install.yeV0BG agy plugin list --json
++zsh:1> python3 scripts/verify.py --plugin-list .scratch/root-doc-0.1.0-installed.json dist/pstack .scratch/root-doc-0.1.0-rebuild
+dist/pstack: 631 files, 5 executables, 348 local references, SHA-256 3bdf46ed1e65304676d2253954d9ef25112c678f482bb0c8e6826caeab40eecc
 Installed Antigravity component inventory matches
-.scratch/port-0.1.0-rebuild: 631 files, 5 executables, 348 local references, SHA-256 9695970754faae181d825e815b5f1730786257406437192483462a87649372ce
-<checkout>/.scratch/port-0.1.0-install.tI6aFe/.gemini/config/plugins/pstack: 631 files, 5 executables, 348 local references, SHA-256 9695970754faae181d825e815b5f1730786257406437192483462a87649372ce
-+zsh:1> jq -e '.[0].name == "pstack" and .[0].version == "0.1.0"' .scratch/port-0.1.0-installed.json
-true
-+zsh:1> test ! -e dist/pstack/docs/harness/claude-code.md
-+zsh:1> diff -qr .scratch/pstack-before-independent-version dist/pstack
-Files .scratch/pstack-before-independent-version/plugin.json and dist/pstack/plugin.json differ
+.scratch/root-doc-0.1.0-rebuild: 631 files, 5 executables, 348 local references, SHA-256 3bdf46ed1e65304676d2253954d9ef25112c678f482bb0c8e6826caeab40eecc
+<checkout>/.scratch/root-doc-0.1.0-install.yeV0BG/.gemini/config/plugins/pstack: 631 files, 5 executables, 348 local references, SHA-256 3bdf46ed1e65304676d2253954d9ef25112c678f482bb0c8e6826caeab40eecc
++zsh:1> installed=+zsh:1> jq -r '.[0].path' .scratch/root-doc-0.1.0-installed.json
++zsh:1> installed=<checkout>/.scratch/root-doc-0.1.0-install.yeV0BG/.gemini/config/plugins/pstack
++zsh:1> cmp docs/harness/antigravity.md <checkout>/.scratch/root-doc-0.1.0-install.yeV0BG/.gemini/config/plugins/pstack/docs/harness/antigravity.md
++zsh:1> test ! -e <checkout>/.scratch/root-doc-0.1.0-install.yeV0BG/.gemini/config/plugins/pstack/docs/harness/claude-code.md

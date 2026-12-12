@@ -4,9 +4,9 @@ Target: Antigravity CLI `1.5.29` on macOS. The CLI updated during initial reconn
 
 ## agy-pstack 0.1.0
 
-Both clean `0.1.0` builds and the isolated install matched across 631 paths, bytes, and executable bits. Strict validation and the hosted manifest schema passed. The CLI listed `pstack` `0.1.0` with 60 skills and three agents. The installed tree contains the Antigravity adaptor, and the upstream docs link to the Claude Code adaptor at the pinned commit. The package digest is `9695970754faae181d825e815b5f1730786257406437192483462a87649372ce`. See the [release commands and output](evidence/release-0.1.0.txt).
+Both clean `0.1.0` builds and the isolated install matched across 631 paths, bytes, and executable bits. Strict validation and the hosted manifest schema passed. The CLI listed `pstack` `0.1.0` with 60 skills and three agents. The installed `docs/harness/antigravity.md` matches the [repository source](docs/harness/antigravity.md) byte for byte. The package digest is `3bdf46ed1e65304676d2253954d9ef25112c678f482bb0c8e6826caeab40eecc`. See the [release commands and output](evidence/release-0.1.0.txt).
 
-The live sessions below used a pre-release build whose manifest reported `0.15.51`, the version of the pinned upstream source. The release changed the package version, its README, and where the Claude Code links point. The Antigravity adaptor and agent definitions were unchanged.
+The live sessions below used a pre-release build whose manifest reported `0.15.51`, the version of the pinned upstream source. The release changed package metadata, documentation, and where the Claude Code links point. The agent definitions were unchanged.
 
 ## Upstream and package
 
