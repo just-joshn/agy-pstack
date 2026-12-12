@@ -2,15 +2,15 @@
 
 Target: Antigravity CLI `1.5.29` on macOS. The CLI updated during initial reconnaissance. The final loader and conversation probes below were repeated on `1.5.29` with `AGY_CLI_DISABLE_AUTO_UPDATE=true`.
 
-## Release package 0.15.52
+## agy-pstack 0.1.0
 
-Both clean `0.15.52` builds and the isolated install matched across 631 paths, bytes, and executable bits. Strict validation and the hosted manifest schema passed. The CLI listed `pstack` `0.15.52` with 60 skills and three agents. The installed tree contains the Antigravity adaptor, and the upstream docs link to the Claude Code adaptor at the pinned commit. The package digest is `824bc27e02e53b183b3a3c5538ac5fb91babf23064118c0b2446f04f4097a1e4`. See the [release commands and output](evidence/release-0.15.52.txt).
+Both clean `0.1.0` builds and the isolated install matched across 631 paths, bytes, and executable bits. Strict validation and the hosted manifest schema passed. The CLI listed `pstack` `0.1.0` with 60 skills and three agents. The installed tree contains the Antigravity adaptor, and the upstream docs link to the Claude Code adaptor at the pinned commit. The package digest is `9695970754faae181d825e815b5f1730786257406437192483462a87649372ce`. See the [release commands and output](evidence/release-0.1.0.txt).
 
-The live sessions below used the earlier `0.15.51` build. The release changed the version, the README, and where the Claude Code links point. The Antigravity adaptor and agent definitions were unchanged.
+The live sessions below used a pre-release build whose manifest reported `0.15.51`, the version of the pinned upstream source. The release changed the package version, its README, and where the Claude Code links point. The Antigravity adaptor and agent definitions were unchanged.
 
 ## Upstream and package
 
-These commands were first run against port version `0.15.51`. Running them from the current clean-room root builds the version in `VERSION` instead.
+These commands were first run against the pre-release build. Running them from the current clean-room root builds the agy-pstack release version in `VERSION`.
 
 ```sh
 export AGY_CLI_DISABLE_AUTO_UPDATE=true
