@@ -21,14 +21,14 @@ fork it. improve it. make it yours. PRs are welcome!
 in antigravity:
 
 ```bash
-agy plugin install https://github.com/just-joshn/agy-pstack/tree/main/harness/pstack/antigravity
+agy plugin install https://github.com/just-joshn/pstack-agy-adaptor/tree/main/harness/pstack/antigravity
 ```
 
 antigravity has no update command for a plugin installed from github, so pstack stays on the version you installed. to update, run the same `agy plugin install` command again. it replaces the installed copy.
 
 antigravity prefixes plugin skills, so `/poteto-mode` is `/pstack:poteto-mode`. the [antigravity adapter](./docs/harness/antigravity.md) maps every other cursor name. in antigravity, `/pstack:setup-pstack` writes your model choices to `~/.gemini/config/rules/pstack-models.md`, and a step that needs a cursor-only feature, such as bugbot or automations, is skipped with a one-line note. the antigravity plugin also bundles `deslop`, `control-cli`, `control-ui`, and `verify-this` from `cursor-team-kit`, so you don't install anything else.
 
-antigravity installs a generated copy of pstack, including this readme and the guide, from [`harness/pstack/antigravity/`](https://github.com/just-joshn/agy-pstack/tree/main/harness/pstack/antigravity) in [agy-pstack](https://github.com/just-joshn/agy-pstack). to change the antigravity copy, edit that repository's `harness/pstack/antigravity/docs/harness/antigravity.md` or generator, run `node scripts/generate-pstack-harness-trees.mjs` from its root, and commit the result. ci fails while the generated copy is out of date.
+antigravity installs a generated copy of pstack, including this readme and the guide, from [`harness/pstack/antigravity/`](https://github.com/just-joshn/pstack-agy-adaptor/tree/main/harness/pstack/antigravity) in [pstack-agy-adaptor](https://github.com/just-joshn/pstack-agy-adaptor). to change the antigravity copy, edit that repository's `harness/pstack/antigravity/docs/harness/antigravity.md` or generator, run `node scripts/generate-pstack-harness-trees.mjs` from its root, and commit the result. ci fails while the generated copy is out of date.
 
 ## get started
 

@@ -1,11 +1,11 @@
-# agy-pstack
+# pstack-agy-adaptor
 
 pstack for Google Antigravity. It is built the same way as the Claude Code version of pstack in [cursor/plugins](https://github.com/cursor/plugins), with Antigravity in place of Claude Code.
 
 ## Install
 
 ```sh
-agy plugin install https://github.com/just-joshn/agy-pstack/tree/main/harness/pstack/antigravity
+agy plugin install https://github.com/just-joshn/pstack-agy-adaptor/tree/main/harness/pstack/antigravity
 ```
 
 Start a new conversation and run `/pstack:poteto-help` or `/pstack:poteto-mode`. The [changelog](CHANGELOG.md) lists what each release bundles.

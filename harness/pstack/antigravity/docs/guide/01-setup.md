@@ -12,7 +12,7 @@ In a Cursor chat, run:
 
 Cursor confirms the plugin is installed.
 
-In Antigravity, run `agy plugin install https://github.com/just-joshn/agy-pstack/tree/main/harness/pstack/antigravity`. Antigravity prefixes plugin skills, so each command in this guide takes a `pstack:` prefix there, such as `/pstack:setup-pstack`, which writes its model rule to `~/.gemini/config/rules/pstack-models.md`. The [Antigravity adapter](../harness/antigravity.md) covers the other differences.
+In Antigravity, run `agy plugin install https://github.com/just-joshn/pstack-agy-adaptor/tree/main/harness/pstack/antigravity`. Antigravity prefixes plugin skills, so each command in this guide takes a `pstack:` prefix there, such as `/pstack:setup-pstack`, which writes its model rule to `~/.gemini/config/rules/pstack-models.md`. The [Antigravity adapter](../harness/antigravity.md) covers the other differences.
 
 ## Pick your models
 

@@ -41,7 +41,7 @@ const SKILLS = join(PSTACK, "skills");
 // The adapter is maintained in the tree. It goes where upstream keeps its Claude Code adapter.
 copyFileSync(join(OUT, TREE, ADAPTER), join(PSTACK, ADAPTER));
 const LINK = /\]\(([^)\s]+)\)/g;
-const INSTALL = "agy plugin install https://github.com/just-joshn/agy-pstack/tree/main/harness/pstack/antigravity";
+const INSTALL = "agy plugin install https://github.com/just-joshn/pstack-agy-adaptor/tree/main/harness/pstack/antigravity";
 // Upstream writes Claude Code's install and setup notes into these shared passages. The Antigravity tree carries
 // Antigravity's in their place.
 const HOST_TEXT = [
@@ -58,7 +58,7 @@ antigravity has no update command for a plugin installed from github, so pstack 
 
 antigravity prefixes plugin skills, so \`/poteto-mode\` is \`/pstack:poteto-mode\`. the [antigravity adapter](./${ADAPTER}) maps every other cursor name. in antigravity, \`/pstack:setup-pstack\` writes your model choices to \`~/.gemini/config/rules/pstack-models.md\`, and a step that needs a cursor-only feature, such as bugbot or automations, is skipped with a one-line note. the antigravity plugin also bundles \`deslop\`, \`control-cli\`, \`control-ui\`, and \`verify-this\` from \`cursor-team-kit\`, so you don't install anything else.
 
-antigravity installs a generated copy of pstack, including this readme and the guide, from [\`harness/pstack/antigravity/\`](https://github.com/just-joshn/agy-pstack/tree/main/harness/pstack/antigravity) in [agy-pstack](https://github.com/just-joshn/agy-pstack). to change the antigravity copy, edit that repository's \`harness/pstack/${TREE}/${ADAPTER}\` or generator, run \`${COMMAND}\` from its root, and commit the result. ci fails while the generated copy is out of date.
+antigravity installs a generated copy of pstack, including this readme and the guide, from [\`harness/pstack/antigravity/\`](https://github.com/just-joshn/pstack-agy-adaptor/tree/main/harness/pstack/antigravity) in [pstack-agy-adaptor](https://github.com/just-joshn/pstack-agy-adaptor). to change the antigravity copy, edit that repository's \`harness/pstack/${TREE}/${ADAPTER}\` or generator, run \`${COMMAND}\` from its root, and commit the result. ci fails while the generated copy is out of date.
 `,
   },
   {
@@ -222,7 +222,7 @@ function render() {
   const manifest = {
     ...JSON.parse(readFileSync(join(PSTACK, "plugin.json"), "utf8")),
     $schema: SCHEMA,
-    repository: "https://github.com/just-joshn/agy-pstack",
+    repository: "https://github.com/just-joshn/pstack-agy-adaptor",
   };
   files.set("plugin.json", { bytes: Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`), executable: false });
   for (const [path, entry] of files) {
